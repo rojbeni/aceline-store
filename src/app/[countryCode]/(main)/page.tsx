@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import { Suspense } from "react"
 
 import FeaturedProducts from "@modules/home/components/featured-products"
 import { listCollections } from "@lib/data/collections"
@@ -6,6 +7,8 @@ import { getRegion } from "@lib/data/regions"
 import { SortOptions } from "@modules/store/components/sort"
 import Hero from "@modules/home/components/hero"
 import Philosophy from "@modules/home/components/philosophy"
+import NewArrivals from "@modules/home/components/new-arrivals"
+import SkeletonProductRail from "@modules/skeletons/templates/skeleton-product-rail"
 import JsonLd from "@modules/common/components/json-ld"
 import { buildAlternates, DEFAULT_DESCRIPTION, SITE_NAME } from "@lib/util/seo"
 import { getSiteJsonLd } from "@lib/util/structured-data"
@@ -35,19 +38,24 @@ export default async function Home(props: {
   const params = await props.params
   const { countryCode } = params
   const region = await getRegion(countryCode)
-  const { collections } = await listCollections({ fields: "id, handle, title", })
-  if (!collections || !region) {
+  if (!region) {
     return null
   }
+  const { collections } = await listCollections({ fields: "id, handle, title", })
 
   return (
     <>
       <JsonLd data={getSiteJsonLd(countryCode)} />
       <Hero />
 
-      <ul className="flex flex-col">
-        <FeaturedProducts collections={collections} region={region} />
-      </ul>
+      <Suspense fallback={<SkeletonProductRail />}>
+        <NewArrivals region={region} />
+      </Suspense>
+      {collections?.length > 0 && (
+        <ul className="flex flex-col">
+          <FeaturedProducts collections={collections} region={region} />
+        </ul>
+      )}
       <Philosophy />
     </>
   )

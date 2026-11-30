@@ -44,7 +44,7 @@ const PriceFilter = ({
   return (
     <div className="flex flex-col gap-y-2" data-testid={dataTestId}>
       <Text className="text-xs font-semibold uppercase tracking-wider text-surface-on-variant">
-        Price ({bounds.currencyCode.toUpperCase()})
+        {t("Price")} ({bounds.currencyCode.toUpperCase()})
       </Text>
       <div className="flex items-center gap-x-2">
         <input

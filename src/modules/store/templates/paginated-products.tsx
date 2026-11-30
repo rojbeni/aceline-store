@@ -9,7 +9,10 @@ import { getProductPrice } from "@lib/util/get-product-price"
 import { clx, Text } from "@modules/common/components/ui"
 import ProductPreview from "@modules/products/components/product-preview"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
-import { OptionFilterGroup, ProductFilter } from "@modules/store/components/filter"
+import {
+  OptionFilterGroup,
+  ProductFilter,
+} from "@modules/store/components/filter"
 import { PriceBounds } from "@modules/store/components/filter/price-filter"
 import { SortOptions } from "@modules/store/components/sort"
 
@@ -178,19 +181,29 @@ export default function PaginatedProducts({
           </Text>
         </div>
       ) : (
-        <ul
-          className={clx(
-            "grid grid-cols-2 w-full small:grid-cols-4 medium:grid-cols-5 large:grid-cols-6 gap-x-5 gap-y-6 transition-opacity duration-200 ease-out",
-            isPending && "opacity-60 pointer-events-none"
-          )}
-          data-testid="products-list"
-        >
-          {filteredProducts.map((p) => (
-            <li key={p.id}>
-              <ProductPreview product={p} region={region} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <Text
+            className="mb-4 text-small-regular text-surface-on-variant"
+            data-testid="products-count"
+          >
+            {t(
+              filteredProducts.length === 1 ? "{n} product" : "{n} products"
+            ).replace("{n}", `${filteredProducts.length}`)}
+          </Text>
+          <ul
+            className={clx(
+              "grid grid-cols-2 w-full small:grid-cols-4 medium:grid-cols-5 large:grid-cols-6 gap-x-5 gap-y-6 transition-opacity duration-200 ease-out",
+              isPending && "opacity-60 pointer-events-none"
+            )}
+            data-testid="products-list"
+          >
+            {filteredProducts.map((p) => (
+              <li key={p.id}>
+                <ProductPreview product={p} region={region} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   )

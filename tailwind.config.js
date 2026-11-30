@@ -66,9 +66,7 @@ module.exports = {
         "2xlarge": "1920px",
       },
       fontFamily: {
-        sans: [
-          ['var(--font-inter)', 'sans-serif']
-        ],
+        sans: ['var(--font-geist)', 'sans-serif'],
       },
       keyframes: {
         ring: {

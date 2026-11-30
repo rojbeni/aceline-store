@@ -82,7 +82,7 @@ export default function ProductPreview({
               ))}
             </div>
           ) : null}
-          <div className="flex flex-col items-center gap-y-1 text-center">
+          <div className="flex flex-col items-start gap-y-1">
             <Text
               className="text-surface-on w-full truncate text-sm font-medium"
               data-testid="product-title"

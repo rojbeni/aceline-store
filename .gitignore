@@ -58,3 +58,9 @@ Desktop.ini
 .claude
 *.pem
 .vercel
+
+#Graphify  
+/graphify-out
+
+#Headroom
+/.serena

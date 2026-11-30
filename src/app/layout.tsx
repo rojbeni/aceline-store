@@ -7,7 +7,9 @@ import { GoogleAnalytics } from "@next/third-parties/google"
 import { getLocale } from "@lib/data/locale-actions"
 import { TranslationProvider } from "@lib/context/translation-context"
 
-const font = Geist({ subsets: ['latin'], weight: ['200'] });
+// Variable font — every weight from 100–900 is available, so font-semibold /
+// font-bold render true weights instead of browser-faked bold.
+const font = Geist({ subsets: ['latin'], variable: '--font-geist' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
@@ -28,7 +30,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const langCode = locale ? locale.split("-")[0].toLowerCase() : "en"
 
   return (
-    <html lang={langCode} suppressHydrationWarning>
+    <html lang={langCode} className={font.variable} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

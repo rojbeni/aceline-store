@@ -17,9 +17,12 @@ export default function PreviewPrice({ price }: { price: VariantPrice }) {
         </Text>
       )}
       <Text
-        className={clx("text-sm font-semibold text-surface-on whitespace-nowrap", {
-          "text-primary-container": price.price_type === "sale",
-        })}
+        className={clx(
+          "text-sm font-semibold whitespace-nowrap",
+          price.price_type === "sale"
+            ? "text-primary-on-container dark:text-primary-container"
+            : "text-surface-on"
+        )}
         data-testid="price"
       >
         {price.calculated_price}

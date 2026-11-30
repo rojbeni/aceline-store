@@ -64,12 +64,13 @@ const Hero = () => {
       aria-roledescription="carousel"
       aria-label={t("Featured promotions")}
     >
-      {/* Faint grid overlay, shared across all slides */}
+      {/* Faint grid overlay, shared across all slides. Drawn in currentColor
+          (text-surface-on) so it stays visible on both light and dark surfaces. */}
       <div
-        className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none"
+        className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none text-surface-on"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
+            "linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)",
           backgroundSize: "48px 48px",
         }}
       />
@@ -94,15 +95,16 @@ const Hero = () => {
 
               <div className="max-w-[1440px] mx-auto px-6 md:px-16 text-center relative z-10 w-full py-24">
                 {slide.eyebrow && (
-                  <span className="inline-block mb-4 text-small-semi uppercase tracking-wider text-primary-container">
+                  <span className="inline-block mb-4 text-small-semi uppercase tracking-wider text-primary-on-container dark:text-primary-container">
                     {t(slide.eyebrow)}
                   </span>
                 )}
-                {/* One <h1> per page — later slides use <h2>. */}
+                {/* One <h1> per page — later slides use <h2>. Lime on white fails
+                    contrast, so the neon headline is dark-mode only. */}
                 {(() => {
                   const HeadlineTag = index === 0 ? "h1" : "h2"
                   return (
-                    <HeadlineTag className="font-sans text-4xl md:text-6xl font-bold max-w-4xl mx-auto mb-8 text-primary-container leading-tight drop-shadow-[0_0_15px_rgba(195,244,0,0.2)]">
+                    <HeadlineTag className="font-sans text-4xl md:text-6xl font-bold max-w-4xl mx-auto mb-8 text-surface-on dark:text-primary-container leading-tight dark:drop-shadow-[0_0_15px_rgba(195,244,0,0.2)]">
                       {t(slide.headline)}
                     </HeadlineTag>
                   )
@@ -165,7 +167,7 @@ const Hero = () => {
                   "h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container",
                   selectedIndex === index
                     ? "w-6 bg-primary-container"
-                    : "w-1.5 bg-white/40 hover:bg-white/70"
+                    : "w-1.5 bg-outline hover:bg-surface-on-variant"
                 )}
                 aria-label={t("Go to slide {n}").replace("{n}", `${index + 1}`)}
                 aria-current={selectedIndex === index}

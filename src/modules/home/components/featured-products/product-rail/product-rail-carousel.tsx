@@ -58,7 +58,7 @@ const ProductRailCarousel = ({
           {title}
         </Heading>
         <div className="flex items-center gap-x-4">
-          <InteractiveLink href={viewAllHref}>View all</InteractiveLink>
+          <InteractiveLink href={viewAllHref}>{t("View all")}</InteractiveLink>
           {/* Rail nav sits beside the heading rather than over the cards below,
               since card height varies with title/price text and would overlap. */}
           <div className="hidden small:flex items-center gap-x-2">

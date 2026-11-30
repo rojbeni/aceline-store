@@ -4,10 +4,14 @@ import StoreTemplate from "@modules/store/templates"
 import { listCategories } from "@lib/data/categories"
 import { listProductGrid } from "@lib/data/products"
 import { buildAlternates } from "@lib/util/seo"
+import { SortOptions } from "@modules/store/components/sort"
 
 type Params = {
   params: Promise<{
     countryCode: string
+  }>
+  searchParams: Promise<{
+    sortBy?: SortOptions
   }>
 }
 
@@ -24,16 +28,18 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
 
 export default async function StorePage(props: Params) {
   const params = await props.params
+  const { sortBy } = await props.searchParams
   const [categories, initialData] = await Promise.all([
     // Only the category filter chips need these; the default fields include
     // every product, which would be serialized into the page.
     listCategories({ fields: "id,name" }),
-    listProductGrid({ countryCode: params.countryCode }),
+    listProductGrid({ countryCode: params.countryCode, sortBy }),
   ])
 
   return (
     <StoreTemplate
       countryCode={params.countryCode}
+      sortBy={sortBy}
       categories={categories}
       initialData={initialData}
     />

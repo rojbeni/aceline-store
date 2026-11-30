@@ -53,10 +53,13 @@ const ProductSort = ({ sortBy, "data-testid": dataTestId }: SortProductsProps) =
       <Listbox value={sortBy} onChange={(value) => setQueryParams("sortBy", value)}>
         {({ open }) => (
           <>
-            <ListboxButton className="flex items-center gap-x-2 px-4 py-2.5 text-sm font-medium text-ui-fg-subtle bg-white hover:bg-gray-50 border border-gray-200 hover:text-ui-fg-base rounded-full shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 select-none">
-              <ArrowUpDown className="w-4 h-4 text-ui-fg-muted" />
+            <ListboxButton
+              className="flex items-center gap-x-2 px-4 py-2 text-base-regular text-surface-on-variant bg-surface-container-low hover:bg-surface-container border border-outline-variant hover:text-surface-on rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container select-none"
+              data-testid="sort-button"
+            >
+              <ArrowUpDown className="w-4 h-4" />
               <span>{t("Sort by:")} {t(activeSortOption.label)}</span>
-              <ChevronDown className={clx("w-4 h-4 text-ui-fg-muted transition-transform duration-200", open && "rotate-180")} />
+              <ChevronDown className={clx("w-4 h-4 transition-transform duration-200", open && "rotate-180")} />
             </ListboxButton>
             <Transition
               as={Fragment}
@@ -64,7 +67,7 @@ const ProductSort = ({ sortBy, "data-testid": dataTestId }: SortProductsProps) =
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <ListboxOptions className="absolute right-0 mt-2 w-52 origin-top-right divide-y divide-gray-100 rounded-lg bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50 overflow-hidden">
+              <ListboxOptions className="absolute right-0 mt-2 w-56 origin-top-right rounded-rounded bg-surface-container-low border border-outline-variant shadow-lg focus:outline-none z-50 overflow-hidden">
                 <div className="py-1">
                   {sortOptions.map((option) => (
                     <ListboxOption
@@ -73,8 +76,8 @@ const ProductSort = ({ sortBy, "data-testid": dataTestId }: SortProductsProps) =
                       className={({ active, selected }) =>
                         clx(
                           "cursor-pointer select-none relative py-2.5 px-4 text-sm transition-colors",
-                          selected ? "font-semibold text-ui-fg-base bg-gray-50" : "text-ui-fg-subtle",
-                          active ? "bg-gray-100 text-ui-fg-base" : ""
+                          selected ? "font-semibold text-surface-on" : "text-surface-on-variant",
+                          active ? "bg-surface-container-high text-surface-on" : ""
                         )
                       }
                     >
@@ -82,7 +85,7 @@ const ProductSort = ({ sortBy, "data-testid": dataTestId }: SortProductsProps) =
                         <div className="flex items-center justify-between font-sans">
                           <span>{t(option.label)}</span>
                           {selected && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-black" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
                           )}
                         </div>
                       )}
