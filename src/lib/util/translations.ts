@@ -217,7 +217,7 @@ export const translations: Record<string, Record<string, string>> = {
     "Remove discount code from order": "Retirer le code promo de la commande",
     "In your Cart": "Dans votre panier",
     "Order Summary": "Résumé de la commande",
-    "Quantity: ": "Quantité: ",
+    "Quantity: ": "Quantité : ",
     "Remove": "Supprimer",
     "Go to cart": "Aller au panier",
     "Your shopping bag is empty.": "Votre panier est vide.",

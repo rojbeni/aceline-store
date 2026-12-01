@@ -21,6 +21,7 @@ module.exports = {
       // Override Tailwind's weak defaults so every ease-out / ease-in-out
       // class picks up the shared curves from globals.css.
       transitionTimingFunction: {
+        DEFAULT: "var(--ease-out)",
         out: "var(--ease-out)",
         "in-out": "var(--ease-in-out)",
         drawer: "var(--ease-drawer)",

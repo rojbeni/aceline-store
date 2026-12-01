@@ -2,6 +2,7 @@ import { HttpTypes } from "@medusajs/types"
 
 import { getLocale } from "@lib/data/locale-actions"
 import { listProducts } from "@lib/data/products"
+import { isProductSoldOut } from "@lib/util/product-options"
 import { getTranslation } from "@lib/util/translations"
 import ProductRailCarousel from "@modules/home/components/featured-products/product-rail/product-rail-carousel"
 
@@ -24,11 +25,16 @@ export default async function NewArrivals({
     queryParams: {
       limit: NEW_ARRIVALS_LIMIT,
       order: "-created_at",
-      fields: "*variants.calculated_price",
     },
   })
 
-  if (!products?.length) {
+  // Sold pieces stay listed (they show what we carry) but go last, so the
+  // rail opens on stock that can still be bought.
+  const available = (products ?? []).filter((p) => !isProductSoldOut(p))
+  const sold = (products ?? []).filter((p) => isProductSoldOut(p))
+  const ordered = [...available, ...sold]
+
+  if (!ordered.length) {
     return null
   }
 
@@ -36,7 +42,7 @@ export default async function NewArrivals({
     <ProductRailCarousel
       title={t("New arrivals")}
       viewAllHref="/store"
-      products={products}
+      products={ordered}
       region={region}
     />
   )

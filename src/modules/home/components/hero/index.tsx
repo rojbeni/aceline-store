@@ -91,7 +91,7 @@ export default async function Hero({ region, categories }: HeroProps) {
               data-testid="hero-primary-cta"
             >
               {primary ? primary.name : t("Shop")}
-              <ArrowRightMini className="transition-transform group-hover:translate-x-1" />
+              <ArrowRightMini className="transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 motion-reduce:transition-none" />
             </ButtonLink>
             <ButtonLink
               href={secondary ? `/categories/${secondary.handle}` : "/store"}

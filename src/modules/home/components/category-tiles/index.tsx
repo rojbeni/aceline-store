@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 import { HttpTypes } from "@medusajs/types"
 
@@ -27,7 +28,7 @@ export default async function CategoryTiles({
     >
       <h2
         id="shop-by-category"
-        className="mb-6 text-2xl font-semibold text-surface-on md:text-3xl"
+        className="mb-6 font-display text-3xl font-bold uppercase leading-none text-surface-on md:text-4xl"
       >
         {t("Shop by category")}
       </h2>
@@ -40,7 +41,10 @@ export default async function CategoryTiles({
             : "small:grid-cols-4"
         )}
       >
-        {tiles.map((category, i) => (
+        {tiles.map((category, i) => {
+          // The category's newest photographed product stands in for a cover.
+          const cover = category.products?.find((p) => p.thumbnail)?.thumbnail
+          return (
           <li
             key={category.id}
             // An odd count leaves a hole in the 2-column mobile grid
@@ -52,18 +56,49 @@ export default async function CategoryTiles({
           >
             <LocalizedClientLink
               href={`/categories/${category.handle}`}
-              className="group flex h-full min-h-[112px] flex-col justify-between rounded-large border border-outline-variant bg-surface-container-low p-4 transition-colors hover:border-accent-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus small:min-h-[140px] small:p-5"
+              className={clx(
+                "group relative flex h-full min-h-[140px] flex-col justify-between overflow-hidden rounded-large border border-outline-variant p-4 transition-[border-color,transform] duration-150 ease-out hover:border-accent-fg active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus small:min-h-[200px] small:p-5",
+                cover ? "bg-surface-container" : "bg-surface-container-low"
+              )}
             >
+              {cover ? (
+                <>
+                  <Image
+                    src={cover}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:scale-[1.03] motion-reduce:transition-none"
+                  />
+                  <span
+                    className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
+                    aria-hidden
+                  />
+                </>
+              ) : null}
               <ArrowUpRight
-                className="h-5 w-5 self-end text-surface-on-variant transition-colors group-hover:text-accent-fg"
+                className={clx(
+                  "relative h-5 w-5 self-end transition-colors group-hover:text-accent-fg",
+                  cover ? "text-white" : "text-surface-on-variant"
+                )}
                 aria-hidden
               />
-              <span>
-                <span className="block font-display text-2xl font-bold uppercase leading-none text-surface-on small:text-3xl">
+              <span className="relative">
+                <span
+                  className={clx(
+                    "block font-display text-2xl font-bold uppercase leading-none small:text-3xl",
+                    cover ? "text-white" : "text-surface-on"
+                  )}
+                >
                   {category.name}
                 </span>
                 {category.products?.length ? (
-                  <span className="mt-1 block text-small-regular text-surface-on-variant">
+                  <span
+                    className={clx(
+                      "mt-1 block text-small-regular",
+                      cover ? "text-white/80" : "text-surface-on-variant"
+                    )}
+                  >
                     {t(
                       category.products.length === 1
                         ? "{n} product"
@@ -74,7 +109,8 @@ export default async function CategoryTiles({
               </span>
             </LocalizedClientLink>
           </li>
-        ))}
+          )
+        })}
       </ul>
     </section>
   )

@@ -50,14 +50,17 @@ const CartItemRow = ({ item, currencyCode, onNavigate }: CartItemRowProps) => {
               data-testid="cart-item-variant"
               data-value={item.variant}
             />
-            <span
-              className="text-small-regular text-surface-on-variant mt-0.5"
-              data-testid="cart-item-quantity"
-              data-value={item.quantity}
-            >
-              {t("Quantity: ")}
-              {item.quantity}
-            </span>
+            {/* Most pieces are one-offs; only show quantity when it says something. */}
+            {item.quantity > 1 ? (
+              <span
+                className="text-small-regular text-surface-on-variant mt-0.5"
+                data-testid="cart-item-quantity"
+                data-value={item.quantity}
+              >
+                {t("Quantity: ")}
+                {item.quantity}
+              </span>
+            ) : null}
           </div>
           <div className="shrink-0 font-semibold text-surface-on">
             <LineItemPrice

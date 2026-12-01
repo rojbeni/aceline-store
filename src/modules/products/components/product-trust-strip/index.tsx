@@ -42,7 +42,9 @@ export default async function ProductTrustStrip() {
 
   return (
     <ul
-      className="grid grid-cols-1 gap-3 xsmall:grid-cols-3 small:grid-cols-1 medium:grid-cols-3"
+      // One stacked list: the info column is at most 420px, too narrow for
+      // three side-by-side cards without wrapping every title.
+      className="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-rounded border border-outline-variant"
       data-testid="product-trust-strip"
     >
       {items.map(({ icon: Icon, title, body, href }) => {
@@ -58,7 +60,7 @@ export default async function ProductTrustStrip() {
           </>
         )
         const className =
-          "flex h-full items-start gap-x-2.5 rounded-rounded border border-outline-variant p-3"
+          "flex items-start gap-x-3 px-4 py-3"
 
         return (
           <li key={title}>

@@ -172,18 +172,21 @@ function FreeShippingInline({
             away
           </div>
         </div>
-        <div className="flex justify-between gap-1">
-          <div
-            className={clx(
-              "bg-gradient-to-r from-zinc-400 to-zinc-500 h-1 rounded-full max-w-full transition-[width] duration-300 ease-out",
-              {
-                "from-green-400 to-green-500": price.target_reached,
-              }
-            )}
-            style={{ width: `${price.remaining_percentage}%` }}
-          ></div>
-          <div className="bg-neutral-300 h-1 rounded-full w-fit flex-grow"></div>
-        </div>
+        {/* One track with a scaled fill: transform stays on the compositor,
+              animating width would re-run layout every frame. */}
+          <div className="relative h-1 overflow-hidden rounded-full bg-neutral-300">
+            <div
+              className={clx(
+                "absolute inset-0 origin-left rounded-full bg-gradient-to-r from-zinc-400 to-zinc-500 transition-transform duration-300 ease-out",
+                {
+                  "from-green-400 to-green-500": price.target_reached,
+                }
+              )}
+              style={{
+                transform: `scaleX(${Math.min(Number(price.remaining_percentage) || 0, 100) / 100})`,
+              }}
+            ></div>
+          </div>
       </div>
     </div>
   )
@@ -248,18 +251,21 @@ function FreeShippingPopup({
                 away
               </div>
             </div>
-            <div className="flex justify-between gap-1">
-              <div
-                className={clx(
-                  "bg-gradient-to-r from-zinc-400 to-zinc-500 h-1.5 rounded-full max-w-full transition-[width] duration-300 ease-out",
-                  {
-                    "from-green-400 to-green-500": price.target_reached,
-                  }
-                )}
-                style={{ width: `${price.remaining_percentage}%` }}
-              ></div>
-              <div className="bg-zinc-600 h-1.5 rounded-full w-fit flex-grow"></div>
-            </div>
+            {/* One track with a scaled fill: transform stays on the compositor,
+              animating width would re-run layout every frame. */}
+          <div className="relative h-1.5 overflow-hidden rounded-full bg-zinc-600">
+            <div
+              className={clx(
+                "absolute inset-0 origin-left rounded-full bg-gradient-to-r from-zinc-400 to-zinc-500 transition-transform duration-300 ease-out",
+                {
+                  "from-green-400 to-green-500": price.target_reached,
+                }
+              )}
+              style={{
+                transform: `scaleX(${Math.min(Number(price.remaining_percentage) || 0, 100) / 100})`,
+              }}
+            ></div>
+          </div>
           </div>
         </div>
 

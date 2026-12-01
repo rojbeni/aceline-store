@@ -9,6 +9,12 @@ type Theme = "light" | "dark"
 
 const applyTheme = (theme: Theme) => {
   const root = document.documentElement
+  // Switch every surface in the same frame. Without this the body fades
+  // while cards and borders flip instantly, which looks broken.
+  root.classList.add("no-transitions")
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => root.classList.remove("no-transitions"))
+  )
   root.classList.toggle("dark", theme === "dark")
   root.setAttribute("data-mode", theme)
   try {

@@ -8,7 +8,7 @@ import {
   ListboxOptions,
   Transition,
 } from "@headlessui/react"
-import { Fragment, useEffect, useMemo, useState } from "react"
+import { Fragment, useMemo } from "react"
 import RoundFlag from "@modules/common/components/round-flag"
 
 import { StateType } from "@lib/hooks/use-toggle-state"
@@ -35,8 +35,6 @@ const CountrySelect = ({
   inMenu,
 }: CountrySelectProps) => {
   const { t } = useTranslation()
-  const [current, setCurrent] = useState<CountryOption | undefined>(undefined)
-
   const { countryCode } = useParams()
   const currentPath = usePathname().split(`/${countryCode}`)[1]
 
@@ -56,12 +54,12 @@ const CountrySelect = ({
       .sort((a, b) => a.label.localeCompare(b.label))
   }, [regions])
 
-  useEffect(() => {
-    if (countryCode) {
-      const option = options?.find((o) => o?.country === countryCode)
-      setCurrent(option)
-    }
-  }, [options, countryCode])
+  // Derived during render (not in an effect) so the server HTML already
+  // carries the current country and the label doesn't pop in on hydration.
+  const current = useMemo(
+    () => options?.find((o) => o?.country === countryCode),
+    [options, countryCode]
+  )
 
   const handleChange = (option: CountryOption) => {
     updateRegion(option.country, currentPath)

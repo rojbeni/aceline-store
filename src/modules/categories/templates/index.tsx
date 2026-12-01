@@ -10,6 +10,8 @@ import Filter, { OptionFilterGroup } from "@modules/store/components/filter"
 import { PriceBounds } from "@modules/store/components/filter/price-filter"
 import ProductSort, { SortOptions } from "@modules/store/components/sort"
 import PaginatedProducts, {
+  getOptionGroups,
+  getPriceBounds,
   ProductGridData,
 } from "@modules/store/templates/paginated-products"
 import { useProductFilters } from "@modules/store/templates/use-product-filters"
@@ -41,8 +43,13 @@ export default function CategoryTemplate({
     clearAll,
     clearQuery,
   } = useProductFilters()
-  const [optionGroups, setOptionGroups] = useState<OptionFilterGroup[]>([])
-  const [priceBounds, setPriceBounds] = useState<PriceBounds>()
+  // Seeded from the server-fetched page so the sidebar doesn't grow after hydration.
+  const [optionGroups, setOptionGroups] = useState<OptionFilterGroup[]>(() =>
+    getOptionGroups(initialData?.products ?? [])
+  )
+  const [priceBounds, setPriceBounds] = useState<PriceBounds | undefined>(() =>
+    getPriceBounds(initialData?.products ?? [])
+  )
   const [resultCount, setResultCount] = useState<number>()
 
   const filter = useMemo(

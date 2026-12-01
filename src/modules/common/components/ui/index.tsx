@@ -76,7 +76,7 @@ export const buttonClasses = ({
   size = "medium",
 }: ButtonStyleProps = {}) =>
   clsx(
-    "relative inline-flex gap-2 items-center justify-center rounded-lg font-medium transition-[background-color,filter,border-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50",
+    "relative inline-flex gap-2 items-center justify-center rounded-lg font-medium transition-[background-color,filter,border-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50",
     variant === "primary" &&
       "bg-primary text-primary-foreground hover:brightness-125 dark:bg-primary-container dark:text-primary-foreground dark:hover:brightness-110",
     variant === "secondary" &&
@@ -129,7 +129,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         aria-busy={isLoading || undefined}
-        className={clsx(buttonClasses({ variant, size }), className)}
+        className={clsx(
+          buttonClasses({ variant, size }),
+          // Disabled styling would fade the spinner out with the label.
+          isLoading && "disabled:opacity-100",
+          className
+        )}
         {...props}
       >
         {/* Label stays in the layout (and accessible name) while loading so

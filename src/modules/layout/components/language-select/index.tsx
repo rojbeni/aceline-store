@@ -8,7 +8,7 @@ import {
   ListboxOptions,
   Transition,
 } from "@headlessui/react"
-import { Fragment, useEffect, useMemo, useState, useTransition } from "react"
+import { Fragment, useMemo, useTransition } from "react"
 import { useRouter } from "next/navigation"
 
 import { StateType } from "@lib/hooks/use-toggle-state"
@@ -81,7 +81,6 @@ const LanguageSelect = ({
   inMenu,
 }: LanguageSelectProps) => {
   const { t } = useTranslation()
-  const [current, setCurrent] = useState<LanguageOption | undefined>(undefined)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
 
@@ -109,15 +108,13 @@ const LanguageSelect = ({
     return [defaultOpt, ...localeOptions]
   }, [locales, currentLocale])
 
-  useEffect(() => {
-    if (currentLocale) {
-      const option = options.find(
-        (o) => o.code.toLowerCase() === currentLocale.toLowerCase()
-      )
-      setCurrent(option ?? DEFAULT_OPTION)
-    } else {
-      setCurrent(DEFAULT_OPTION)
-    }
+  // Derived during render so the server HTML already shows the language.
+  const current = useMemo<LanguageOption>(() => {
+    if (!currentLocale) return DEFAULT_OPTION
+    return (
+      options.find((o) => o.code.toLowerCase() === currentLocale.toLowerCase()) ??
+      DEFAULT_OPTION
+    )
   }, [options, currentLocale])
 
   const handleChange = (option: LanguageOption) => {

@@ -90,8 +90,11 @@ const MorphingTrigger = () => {
   return (
     <div className="rounded-rounded group relative flex-shrink-0 p-[6px]">
       <div className="h-5 w-5">
-        <span className="bg-surface-on-variant group-radix-state-open:bg-accent-fg rounded-circle group-radix-state-open:rotate-90 absolute inset-y-[31.75%] left-[48%] right-1/2 w-[1.5px] duration-300" />
-        <span className="bg-surface-on-variant group-radix-state-open:bg-accent-fg rounded-circle group-radix-state-open:rotate-90 group-radix-state-open:left-1/2 group-radix-state-open:right-1/2 absolute inset-x-[31.75%] top-[48%] bottom-1/2 h-[1.5px] duration-300" />
+        {/* Plus → minus: only the vertical bar turns, on transform alone. */}
+        <span className="relative block h-full w-full">
+          <span className="absolute left-1/2 top-1/2 h-[1.5px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-circle bg-surface-on-variant transition-colors duration-200 ease-out group-radix-state-open:bg-accent-fg" />
+          <span className="absolute left-1/2 top-1/2 h-[11px] w-[1.5px] -translate-x-1/2 -translate-y-1/2 rounded-circle bg-surface-on-variant transition-[transform,background-color] duration-200 ease-out group-radix-state-open:rotate-90 group-radix-state-open:bg-accent-fg" />
+        </span>
       </div>
     </div>
   )

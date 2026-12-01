@@ -65,6 +65,14 @@
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
 
+  /* Set for one frame by the theme toggle. */
+  .no-transitions,
+  .no-transitions *,
+  .no-transitions ::before,
+  .no-transitions ::after {
+    transition: none !important;
+  }
+
   /* Reduced motion: keep fades and colour changes, drop movement. */
   @media (prefers-reduced-motion: reduce) {
     *,

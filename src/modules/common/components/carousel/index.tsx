@@ -200,7 +200,7 @@ export default function Carousel({
       {/* Lightbox */}
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-50 flex flex-col bg-black/95 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex flex-col bg-black/95"
           role="dialog"
           aria-modal="true"
           aria-label={t("Product image viewer")}

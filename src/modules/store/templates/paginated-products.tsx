@@ -23,6 +23,58 @@ export type ProductGridData = {
   region: HttpTypes.StoreRegion | null
 }
 
+/** Option filters (Size, Brand, ...) offered by a set of products. */
+export const getOptionGroups = (
+  products: HttpTypes.StoreProduct[]
+): OptionFilterGroup[] => {
+  const valuesByTitle = new Map<string, Set<string>>()
+  products.forEach((p) =>
+    p.options?.forEach((option) => {
+      if (!option.title) return
+      const values = valuesByTitle.get(option.title) ?? new Set<string>()
+      option.values?.forEach((v) => values.add(v.value))
+      valuesByTitle.set(option.title, values)
+    })
+  )
+
+  return Array.from(valuesByTitle.entries()).map(([title, values]) => ({
+    title,
+    items: Array.from(values)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      .map((value) => ({ value, label: value })),
+  }))
+}
+
+const getCheapestPrices = (products: HttpTypes.StoreProduct[]) => {
+  const map = new Map<string, { amount: number; currencyCode: string }>()
+  products.forEach((p) => {
+    const cheapest = getProductPrice({ product: p }).cheapestPrice
+    if (cheapest) {
+      map.set(p.id, {
+        amount: cheapest.calculated_price_number,
+        currencyCode: cheapest.currency_code,
+      })
+    }
+  })
+  return map
+}
+
+const getBoundsFromPrices = (
+  prices: Map<string, { amount: number; currencyCode: string }>
+): PriceBounds | undefined => {
+  const amounts = Array.from(prices.values())
+  if (amounts.length === 0) return undefined
+  return {
+    min: Math.floor(Math.min(...amounts.map((a) => a.amount))),
+    max: Math.ceil(Math.max(...amounts.map((a) => a.amount))),
+    currencyCode: amounts[0].currencyCode,
+  }
+}
+
+/** Price range across a set of products, for the price filter. */
+export const getPriceBounds = (products: HttpTypes.StoreProduct[]) =>
+  getBoundsFromPrices(getCheapestPrices(products))
+
 type PaginatedProductsProps = {
   sortBy?: SortOptions
   page: number
@@ -87,56 +139,16 @@ export default function PaginatedProducts({
   }, [categoryId, q, sortBy, page, countryCode])
 
   useEffect(() => {
-    if (!onOptionGroupsChange) return
-
-    const valuesByTitle = new Map<string, Set<string>>()
-    products.forEach((p) =>
-      p.options?.forEach((option) => {
-        if (!option.title) return
-        const values = valuesByTitle.get(option.title) ?? new Set<string>()
-        option.values?.forEach((v) => values.add(v.value))
-        valuesByTitle.set(option.title, values)
-      })
-    )
-
-    onOptionGroupsChange(
-      Array.from(valuesByTitle.entries()).map(([title, values]) => ({
-        title,
-        items: Array.from(values)
-          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-          .map((value) => ({ value, label: value })),
-      }))
-    )
+    onOptionGroupsChange?.(getOptionGroups(products))
   }, [products, onOptionGroupsChange])
 
-  const cheapestPriceByProductId = useMemo(() => {
-    const map = new Map<string, { amount: number; currencyCode: string }>()
-    products.forEach((p) => {
-      const cheapest = getProductPrice({ product: p }).cheapestPrice
-      if (cheapest) {
-        map.set(p.id, {
-          amount: cheapest.calculated_price_number,
-          currencyCode: cheapest.currency_code,
-        })
-      }
-    })
-    return map
-  }, [products])
+  const cheapestPriceByProductId = useMemo(
+    () => getCheapestPrices(products),
+    [products]
+  )
 
   useEffect(() => {
-    if (!onPriceBoundsChange) return
-
-    const amounts = Array.from(cheapestPriceByProductId.values())
-    if (amounts.length === 0) {
-      onPriceBoundsChange(undefined)
-      return
-    }
-
-    onPriceBoundsChange({
-      min: Math.floor(Math.min(...amounts.map((a) => a.amount))),
-      max: Math.ceil(Math.max(...amounts.map((a) => a.amount))),
-      currencyCode: amounts[0].currencyCode,
-    })
+    onPriceBoundsChange?.(getBoundsFromPrices(cheapestPriceByProductId))
   }, [cheapestPriceByProductId, onPriceBoundsChange])
 
   const filteredProducts = useMemo(() => {

@@ -54,7 +54,10 @@ const ProductRailCarousel = ({
   return (
     <div className="content-container py-12 small:py-24">
       <div className="flex justify-between items-center mb-8">
-        <Heading level="h2" className="text-2xl md:text-3xl text-primary">
+        <Heading
+          level="h2"
+          className="font-display text-3xl font-bold uppercase leading-none text-surface-on md:text-4xl"
+        >
           {title}
         </Heading>
         <div className="flex items-center gap-x-4">

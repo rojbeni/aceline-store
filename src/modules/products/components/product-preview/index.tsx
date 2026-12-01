@@ -15,19 +15,6 @@ import { ConditionChip } from "@modules/products/components/product-condition"
 import Thumbnail from "../thumbnail"
 import PreviewPrice from "./price"
 
-/** True when inventory is tracked and only one piece is left across variants. */
-const isLastPiece = (product: HttpTypes.StoreProduct) => {
-  const variants = product.variants ?? []
-  if (!variants.length || variants.some((v) => !v.manage_inventory)) {
-    return false
-  }
-  const total = variants.reduce(
-    (sum, v) => sum + Math.max(v.inventory_quantity ?? 0, 0),
-    0
-  )
-  return total === 1
-}
-
 export default function ProductPreview({
   product,
   isFeatured,
@@ -49,12 +36,11 @@ export default function ProductPreview({
   const condition = getProductCondition(product)
   const sizes = getOptionValues(product, "size")
   const soldOut = isProductSoldOut(product)
-  const lastPiece = !soldOut && isLastPiece(product)
 
   return (
     <LocalizedClientLink
       href={`/products/${product.handle}`}
-      className="group block rounded-large focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
+      className="group block rounded-large transition-transform duration-150 ease-out active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
     >
       <div data-testid="product-wrapper">
         <div className="relative overflow-hidden rounded-large">
@@ -67,11 +53,6 @@ export default function ProductPreview({
             {soldOut ? (
               <span className="rounded-full bg-surface-on px-2.5 py-1 text-xs font-bold uppercase text-surface">
                 {t("Sold")}
-              </span>
-            ) : null}
-            {lastPiece ? (
-              <span className="rounded-full bg-surface-container-lowest px-2.5 py-1 text-xs font-semibold text-surface-on shadow-sm">
-                {t("Last piece")}
               </span>
             ) : null}
           </div>

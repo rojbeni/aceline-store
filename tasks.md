@@ -22,6 +22,94 @@ Priority: **P0** = broken, misleading or inaccessible · **P1** = conversion and
 
 ---
 
+## Third review: interaction and motion (2026-12-01)
+
+Checked on `localhost:8000/tn` (dev build, 1568px): home → store → product → add to cart → cart drawer, plus the motion code. Mobile was not re-checked because the window could not be resized. #13–#21 continue the numbering below.
+
+**Status (updated 2026-12-01):** all code items in #13–#20 and the P2 table are done and checked in the browser, except the carousel dot (skipped, see the table). Still open: assign the 17 uncategorised products in the admin (#19) and #21 (new).
+
+Motion basics are already solid: custom curves (`--ease-out`, `--ease-drawer`) in tokens, hover effects behind `@media (hover:hover)`, drawers exit faster than they enter, a global `prefers-reduced-motion` rule, and no `transition: all` in the stylesheet. The remaining issues are about **feedback** (what happens right after a click) and a few leftovers.
+
+### P0
+
+#### 13. Homepage rails mark every product "VENDU"
+The first 4 "Nouveautés" cards all show **VENDU**, but the same products are for sale on `/store`. The rails pass `fields: "*variants.calculated_price"`, and that **replaces** the default field list in `listProducts`. As a result, `inventory_quantity` is missing and `isProductSoldOut()` treats every tracked variant as 0 stock. The same override also drops `metadata` (condition chip) and `options` (hover sizes).
+- [x] Remove the `fields` override in `home/components/featured-products/product-rail/index.tsx:19` and `home/components/new-arrivals/index.tsx:27`, or append to the defaults instead of replacing them.
+  *Done: both overrides removed; the rails now get stock, metadata and options.*
+- [x] Hide sold items from the "Nouveautés" rail, or move them to the end. The homepage should not open with sold stock.
+  *Done: sold pieces are moved to the end of "Nouveautés".*
+
+### P1: Feedback after a click
+
+#### 14. Clicking a product gives no feedback
+`store`, `cart`, `account` and `order` have a `loading.tsx`, but `products/[handle]` does not. In dev, clicking a card left the store page frozen for more than 1s with no sign that anything happened.
+- [x] Add `app/[countryCode]/(main)/products/[handle]/loading.tsx` with a gallery and info skeleton (the skeleton components exist already).
+  *Done: the skeleton follows the product template grid.*
+- [x] Add a press state to product cards: `active:scale-[0.98] transition-transform duration-150 ease-out` on the card link.
+
+#### 15. Store sidebar and header shift after hydration
+On first paint the filter card shows only "Catégorie". "Prix" and "Taille" appear a moment later and push content down. In the header, the theme toggle and the locale labels ("Langue :", "Livraison vers :") also appear empty first.
+- [x] Render the filter groups on the server, or reserve their height with a skeleton.
+  *Done: the option groups and price bounds are computed from the server-fetched first page (`getOptionGroups`/`getPriceBounds` in `paginated-products.tsx`), on both the store and category pages.*
+- [x] Render the locale pickers' current values on the server. The theme toggle already reserves its 44px slot, so it's fine.
+  *Done: the current value is derived during render instead of in a `useEffect`.*
+
+#### 16. Add to cart: loading state and drawer content
+- [x] While the item is being added, the button turns olive and its label disappears, but no spinner showed in the screenshot. Check the `Spinner` colour against `bg-primary` (`ui/index.tsx:145`). A blank button reads as broken.
+  *Done: the cause was `disabled:opacity-50` fading the spinner along with the button. A loading button now stays at full opacity.*
+- [x] Cart drawer line: **"Variant: Asics / 47"** is in English and hard-coded (`common/components/line-item-options/index.tsx:21`). Show "Taille : 47" (the brand is already in the title).
+  *Done: it shows translated option names without Brand, e.g. "Taille : 47". The cart and order queries now expand `items.variant.options.option`.*
+- [x] Hide "Quantité: 1" for single-piece items, or at least use the French spacing "Quantité : 1".
+  *Done: the quantity is shown only when it is above 1, with the French spacing.*
+
+#### 17. Scrims blur the whole page
+The cart drawer, modal and mobile actions place `backdrop-blur-sm`/`-md` over the full viewport. It costs GPU on low-end phones (most of the audience), and it blurs the product the shopper just added, which is the one thing they want to keep seeing.
+- [x] Use a plain `bg-black/50` scrim. Keep blur only on small floating controls (carousel arrows).
+  *Done: blur removed from the cart drawer, modal, mobile actions and the lightbox (which was 95% opaque anyway).*
+
+### P1: Visual consistency
+
+#### 18. Product-page trust cards are too narrow
+The 3 cards under "Ajouter au panier" sit in 3 columns about 130px wide, so "Une question sur cet article ?" wraps onto 4 lines.
+- [x] Turn them into a stacked list (icon, title, one line of detail), or use 3 columns only when the info column is at least 480px wide.
+  *Done: one bordered list with dividers.*
+
+#### 19. Category tiles and homepage headings
+- [x] Tiles are text only. Add each category's lead product photo, like the hero tiles. Two tiles have "1 produit" each but get the same weight as "Chaussures" (25).
+  *Done: each tile uses the photo of the category's first product that has one, under a dark gradient, with press feedback.*
+- [ ] Counts add up to 27, while `/store` shows 44 products, so 17 products have no category. Assign them in the admin.
+- [x] "Acheter par catégorie" and "Nouveautés" use the sans font, while the hero and the store title use the uppercase display font. Pick one style for section headings (see #10 heading scale).
+  *Done: section headings use the uppercase display font.*
+
+#### 20. Badges that say nothing
+Every store card carries "Pièce unique". When everything is unique, the badge is noise and it competes with the badges that matter ("Dernière pièce", "Vendu", condition).
+- [x] Drop it from the cards and say it once in the trust strip ("Chaque article est une pièce unique").
+  *Done: the badge is removed from the cards. The trust strip line is not added yet; it needs your copy.*
+- [x] Use sentence case in French: "Toutes les catégories", not "Toutes Les Catégories".
+  *Done: removed `capitalize` from `filter-chip-group`, so category names also keep their own casing ("Sac à dos").*
+
+### P2: Motion details
+
+| Before | After | Why |
+| --- | --- | --- |
+| Accordion `MorphingTrigger`: `duration-300` with no transition property, rotating and moving `left`/`right` (`accordion/index.tsx:93-94`) | `transition-transform duration-200 ease-out`, and draw the plus sign with `rotate`/`scale` only | A duration with no property means `transition-property: all`. `left`/`right` animate layout, not the compositor |
+| Hero CTA arrow `group-hover:translate-x-1` (`hero/index.tsx:94`) | `[@media(hover:hover)]:group-hover:translate-x-1 duration-150 ease-out` | Without the hover guard, the arrow stays shifted after a tap on touch screens |
+| Base `transition` timing = Tailwind default `cubic-bezier(0.4,0,0.2,1)`; buttons use `duration-200` for `active:scale-[0.98]` | Set `transitionTimingFunction.DEFAULT: "var(--ease-out)"` and press feedback to `duration-150` | 60+ elements still use the weak default curve; press feedback should feel instant |
+| `mobile-actions.tsx:69` enter `ease-in-out duration-300` | `ease-out duration-200` | Entering elements use ease-out; ease-in-out feels slow at the start |
+| `option-select.tsx` `transition-colors duration-200 ease-in-out`, no press state | `transition-[color,background-color,border-color,transform] duration-150 ease active:scale-[0.97]` | Hover colour changes use `ease`; size buttons are pressed often and need feedback |
+| Free-shipping bar animates `width` (`free-shipping-price-nudge/index.tsx:178,254`) | Full-width bar with `origin-left` and `transform: scaleX(pct)` | `width` triggers layout on each frame; `transform` runs on the compositor |
+| Carousel dot `transition-[width,background-color]` (`carousel/index.tsx:269`) | Fixed-width pill with `scaleX` on the active dot | Same reason, lower stakes |
+| Theme toggle: `body` fades over 200ms, but cards and borders switch instantly | Disable transitions for one frame while the theme switches (add a `.no-transitions` class to `<html>`, apply the theme, remove the class on the next `requestAnimationFrame`) | A half-faded body behind instantly switched cards looks broken; an instant switch reads as intentional |
+| Product cards: hover zoom only | Add `active:scale-[0.98]` on the card (see #14) | Every pressable element needs press feedback |
+
+**P2 status:** all rows are done except the **carousel dot**, which was skipped on purpose. `scaleX` would also stretch the dot's rounded ends, and a 1.5px-high dot gives too little to gain. The free-shipping nudge now uses one track with a `scaleX` fill instead of two flex bars.
+
+#### 21. Product page: "Sélectionner une variante" flashes on load (new)
+Found while checking the fixes. On a direct load, the buy button reads "SÉLECTIONNER UNE VARIANTE" (disabled) until the client adds `?v_id=` and preselects the only variant. It then switches to "AJOUTER AU PANIER".
+- [ ] Preselect the variant on the server when the product has one variant (or when every option has one value), so the first HTML already shows "Ajouter au panier".
+
+---
+
 ## Where things stand
 
 The shopping path (home → store → product → cart) is now in good shape:
@@ -143,6 +231,7 @@ They still read like the Medusa starter: English text, generic layout, no brand.
 ---
 
 ## Suggested order
+0. ~~#13–#20~~ done. Next: **#21** (variant flash on the product page).
 1. **#1 and #2:** copy and product data. No design work, biggest trust win.
 2. **#3 and #4:** quick code fixes.
 3. **#5 and #6:** order confirmation and product page.
