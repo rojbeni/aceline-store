@@ -16,7 +16,7 @@ import InfoCard from "@modules/support/components/info-card"
 import PageHeader from "@modules/support/components/page-header"
 
 const linkClassName =
-  "font-semibold text-primary-container underline-offset-4 hover:underline"
+  "font-semibold text-accent-fg underline-offset-4 hover:underline"
 
 export default async function ContactTemplate() {
   const locale = await getLocale()
@@ -89,7 +89,7 @@ export default async function ContactTemplate() {
             )
               .replace("{days}", `${SHIPPING_POLICY.deliveryDays}`)
               .replace("{fee}", `${SHIPPING_POLICY.fee}`)
-              .replace("{currency}", SHIPPING_POLICY.currencyCode)}
+              .replace("{currency}", SHIPPING_POLICY.currencyLabel)}
           </p>
           <LocalizedClientLink
             href={SUPPORT_PAGES.shippingReturns}

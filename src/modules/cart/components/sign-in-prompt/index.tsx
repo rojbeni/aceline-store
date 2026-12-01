@@ -1,7 +1,7 @@
 "use client"
 
-import { Button, Heading, Text } from "@modules/common/components/ui"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { Heading, Text } from "@modules/common/components/ui"
+import ButtonLink from "@modules/common/components/button-link"
 import { useTranslation } from "@lib/context/translation-context"
 
 const SignInPrompt = () => {
@@ -13,20 +13,19 @@ const SignInPrompt = () => {
         <Heading level="h2">
           {t("Already have an account?")}
         </Heading>
-        <Text className="text-ui-fg-subtle mt-2">
+        <Text className="text-surface-on-variant mt-2">
           {t("Sign in for a better experience.")}
         </Text>
       </div>
       <div>
-        <LocalizedClientLink href="/account">
-          <Button
-            variant="secondary"
-            className="h-10 w-full small:w-auto"
-            data-testid="sign-in-button"
-          >
-            {t("Sign in")}
-          </Button>
-        </LocalizedClientLink>
+        <ButtonLink
+          href="/account"
+          variant="secondary"
+          className="w-full small:w-auto"
+          data-testid="sign-in-button"
+        >
+          {t("Sign in")}
+        </ButtonLink>
       </div>
     </div>
   )

@@ -1,13 +1,34 @@
 {
-  "extends": [
-    "next/core-web-vitals",
-    "next/typescript"
-  ],
+  "extends": ["next/core-web-vitals", "next/typescript"],
   "rules": {
-    "@typescript-eslint/no-unused-vars": ["error", {
-      "argsIgnorePattern": "^_",
-      "varsIgnorePattern": "^_",
-      "caughtErrorsIgnorePattern": "^_"
-    }]
-  }
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/modules/**/*.tsx", "src/app/**/*.tsx"],
+      "excludedFiles": [
+        "src/modules/shipping/components/free-shipping-price-nudge/**"
+      ],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "Literal[value=/(^|[\\s:!])(bg-white|text-black|(bg|text|border|ring|divide)-(gray|neutral|slate)-\\d+)(\\s|$)/]",
+            "message": "Use the surface tokens (bg-surface*, text-surface-on*, border-outline*) instead of bg-white, text-black or gray-* — they break dark mode. White text on dark photo overlays (text-white, bg-black/60) is fine."
+          },
+          {
+            "selector": "TemplateElement[value.raw=/(^|[\\s:!])(bg-white|text-black|(bg|text|border|ring|divide)-(gray|neutral|slate)-\\d+)(\\s|$)/]",
+            "message": "Use the surface tokens (bg-surface*, text-surface-on*, border-outline*) instead of bg-white, text-black or gray-* — they break dark mode. White text on dark photo overlays (text-white, bg-black/60) is fine."
+          }
+        ]
+      }
+    }
+  ]
 }

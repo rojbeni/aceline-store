@@ -1,7 +1,7 @@
 import { getBaseURL } from "@lib/util/env"
 import { DEFAULT_DESCRIPTION, SITE_NAME } from "@lib/util/seo"
 import { Metadata } from "next"
-import { Geist } from 'next/font/google';
+import { Barlow_Condensed, Geist } from 'next/font/google';
 import "styles/globals.css"
 import { GoogleAnalytics } from "@next/third-parties/google"
 import { getLocale } from "@lib/data/locale-actions"
@@ -10,6 +10,12 @@ import { TranslationProvider } from "@lib/context/translation-context"
 // Variable font — every weight from 100–900 is available, so font-semibold /
 // font-bold render true weights instead of browser-faked bold.
 const font = Geist({ subsets: ['latin'], variable: '--font-geist' });
+// Condensed display face for headlines only (font-display); body/UI stay Geist.
+const displayFont = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-display',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
@@ -30,7 +36,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const langCode = locale ? locale.split("-")[0].toLowerCase() : "en"
 
   return (
-    <html lang={langCode} className={font.variable} suppressHydrationWarning>
+    <html lang={langCode} className={`${font.variable} ${displayFont.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

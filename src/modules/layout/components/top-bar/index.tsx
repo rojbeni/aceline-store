@@ -19,7 +19,9 @@ export default function TopBar({
 }: TopBarProps) {
   return (
     <div
-      className="border-b border-outline-variant bg-surface-container-lowest text-xsmall-regular text-surface-on-variant"
+      // Desktop only: on phones it cost 36px of every screen; contact links are
+      // in the footer and the language/country pickers in the mobile menu.
+      className="hidden small:block border-b border-outline-variant bg-surface-container-lowest text-xsmall-regular text-surface-on-variant"
       data-testid="top-bar"
     >
       <div className="content-container flex h-9 items-center justify-between gap-x-4">

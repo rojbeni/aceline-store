@@ -25,7 +25,7 @@ const Register = ({ setCurrentView }: Props) => {
       <h1 className="text-large-semi uppercase mb-6">
         {t("Become a Member")}
       </h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-4">
+      <p className="text-center text-base-regular text-surface-on mb-4">
         {t("Create your Member profile, and get access to an enhanced shopping experience.")}
       </p>
       <form className="w-full flex flex-col" action={formAction}>
@@ -69,7 +69,7 @@ const Register = ({ setCurrentView }: Props) => {
           />
         </div>
         <ErrorMessage error={message} data-testid="register-error" />
-        <span className="text-center text-ui-fg-base text-small-regular mt-6">
+        <span className="text-center text-surface-on text-small-regular mt-6">
           {t("By creating an account, you agree to Medusa Store's ")}{" "}
           <LocalizedClientLink
             href="/content/privacy-policy"
@@ -90,7 +90,7 @@ const Register = ({ setCurrentView }: Props) => {
           {t("Join")}
         </SubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
+      <span className="text-center text-surface-on text-small-regular mt-6">
         {t("Already a member? ")}{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}

@@ -27,7 +27,7 @@ const ThemeToggle = ({ className = "" }: { className?: string }) => {
   }, [])
 
   if (!theme) {
-    return <div className={`h-8 w-8 ${className}`} aria-hidden="true" />
+    return <div className={`h-11 w-11 ${className}`} aria-hidden="true" />
   }
 
   const toggle = () => {
@@ -42,7 +42,7 @@ const ThemeToggle = ({ className = "" }: { className?: string }) => {
       onClick={toggle}
       aria-label={t(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")}
       data-testid="theme-toggle"
-      className={`flex items-center justify-center h-8 w-8 rounded-full text-surface-on-variant hover:text-surface-on hover:bg-surface-container-high transition-colors ${className}`}
+      className={`flex items-center justify-center h-11 w-11 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus text-surface-on-variant hover:text-surface-on hover:bg-surface-container-high transition-colors ${className}`}
     >
       {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
     </button>

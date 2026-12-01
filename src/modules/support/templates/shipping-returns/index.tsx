@@ -46,7 +46,7 @@ export default async function ShippingReturnsTemplate() {
             )
               .replace("{days}", `${SHIPPING_POLICY.deliveryDays}`)
               .replace("{fee}", `${SHIPPING_POLICY.fee}`)
-              .replace("{currency}", SHIPPING_POLICY.currencyCode)}
+              .replace("{currency}", SHIPPING_POLICY.currencyLabel)}
           </p>
         </InfoCard>
         <InfoCard
@@ -75,7 +75,7 @@ export default async function ShippingReturnsTemplate() {
           {t("A question about a delivery or a return?")}{" "}
           <LocalizedClientLink
             href={SUPPORT_PAGES.contact}
-            className="font-semibold text-primary-container underline-offset-4 hover:underline"
+            className="font-semibold text-accent-fg underline-offset-4 hover:underline"
             data-testid="shipping-returns-contact-link"
           >
             {t("Contact us")}

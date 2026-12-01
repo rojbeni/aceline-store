@@ -63,7 +63,7 @@ export const listProducts = async ({
           offset,
           region_id: region?.id,
           fields:
-            "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,*collection,*options,*options.values,",
+            "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,*collection,*categories,*options,*options.values,",
           ...queryParams,
         },
         headers,
@@ -211,7 +211,11 @@ const PRODUCT_GRID_FIELDS = [
   "variants.id",
   "variants.options.option_id",
   "variants.options.value",
+  "variants.manage_inventory",
+  "+variants.inventory_quantity",
   "*variants.calculated_price",
+  // Cards show the condition grade (metadata.condition)
+  "metadata",
 ].join(",")
 
 /**
@@ -224,11 +228,14 @@ export const listProductGrid = async ({
   sortBy,
   countryCode,
   categoryId,
+  q,
 }: {
   page?: number
   sortBy?: SortOptions
   countryCode: string
   categoryId?: string
+  /** Free-text search (title, description, handle…). */
+  q?: string
 }): Promise<{
   products: HttpTypes.StoreProduct[]
   region: HttpTypes.StoreRegion | null
@@ -240,6 +247,7 @@ export const listProductGrid = async ({
         limit: 100,
         fields: PRODUCT_GRID_FIELDS,
         ...(categoryId && { category_id: [categoryId] }),
+        ...(q && { q }),
       },
       sortBy,
       countryCode,

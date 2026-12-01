@@ -22,6 +22,10 @@
     --outline-variant: #c8cbd1;
     --foreground: #101319;
     --border: #e5e7eb;
+    --accent-fg: #3d4d00;
+    --focus-ring: #101319;
+    --danger: #b42318;
+    --success: #2f6b00;
   }
 
   .dark,
@@ -39,11 +43,15 @@
     --surface-container-high: #272a31;
     --surface-container-highest: #32353b;
     --on-surface: #e1e2eb;
-    --on-surface-variant: #c4c9ac;
-    --outline: #8e9379;
-    --outline-variant: #444933;
+    --on-surface-variant: #c2c6d0;
+    --outline: #8b8f99;
+    --outline-variant: #3a3d45;
     --foreground: #e1e2eb;
-    --border: #444933;
+    --border: #3a3d45;
+    --accent-fg: #c3f400;
+    --focus-ring: #c3f400;
+    --danger: #ff8a80;
+    --success: #c3f400;
   }
 
   body {
@@ -60,20 +68,8 @@
   }
 
   .performance-card:hover {
-    border-color: #c3f400;
-    transition: all 0.3s ease;
-  }
-
-  .text-neon {
-    color: #c3f400;
-  }
-
-  .bg-neon {
-    background-color: #c3f400;
-  }
-
-  .border-neon {
-    border-color: #c3f400;
+    border-color: var(--accent-fg);
+    transition: border-color 0.2s ease;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -106,9 +102,9 @@
   select:-webkit-autofill,
   select:-webkit-autofill:hover,
   select:-webkit-autofill:focus {
-    border: 1px solid #212121;
-    -webkit-text-fill-color: #212121;
-    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    -webkit-text-fill-color: var(--on-surface);
+    -webkit-box-shadow: 0 0 0px 1000px var(--surface-container) inset;
+    caret-color: var(--on-surface);
     transition: background-color 5000s ease-in-out 0s;
   }
 
@@ -121,6 +117,24 @@
 }
 
 @layer components {
+  /* Heading scale — use these instead of ad-hoc text sizes.
+     display: hero/page titles in the condensed face; h1–h3: Geist. */
+  .heading-display {
+    @apply font-display text-4xl font-bold uppercase leading-none small:text-5xl;
+  }
+
+  .heading-1 {
+    @apply text-3xl font-semibold leading-tight;
+  }
+
+  .heading-2 {
+    @apply text-2xl font-semibold leading-tight;
+  }
+
+  .heading-3 {
+    @apply text-xl font-semibold leading-snug;
+  }
+
   .content-container {
     @apply max-w-[1440px] w-full mx-auto px-6;
   }
@@ -129,8 +143,9 @@
     @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
   }
 
+  /* 12px floor — nothing a shopper has to read should be smaller. */
   .text-xsmall-regular {
-    @apply text-[10px] leading-4 font-normal;
+    @apply text-xs leading-4 font-normal;
   }
 
   .text-small-regular {

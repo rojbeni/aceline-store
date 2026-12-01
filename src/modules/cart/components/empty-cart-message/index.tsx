@@ -3,8 +3,8 @@
 import { ArrowRightMini } from "@medusajs/icons"
 import { ShoppingBag } from "lucide-react"
 
-import { Button, Heading, Text } from "@modules/common/components/ui"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { Heading, Text } from "@modules/common/components/ui"
+import ButtonLink from "@modules/common/components/button-link"
 import { useTranslation } from "@lib/context/translation-context"
 
 const EmptyCartMessage = () => {
@@ -18,21 +18,21 @@ const EmptyCartMessage = () => {
       <div className="mb-6 rounded-full border border-outline-variant bg-surface-container-low p-5 text-surface-on-variant">
         <ShoppingBag className="h-8 w-8" aria-hidden />
       </div>
-      <Heading level="h1" className="text-2xl-semi text-surface-on">
+      <Heading level="h1" className="heading-1 text-surface-on">
         {t("Your shopping bag is empty.")}
       </Heading>
       <Text className="text-base-regular text-surface-on-variant mt-3 mb-8 max-w-[32rem]">
-        {t("Rackets, shoes and gear, inspected and ready for their second life.")}
+        {t("Tennis shoes and gear, inspected and ready for their second life.")}
       </Text>
-      <LocalizedClientLink href="/store" data-testid="empty-cart-explore-link">
-        <Button
-          variant="primary"
-          className="group px-8 py-3 rounded-lg text-base flex items-center gap-2 dark:neon-glow"
-        >
-          {t("Explore products")}
-          <ArrowRightMini className="group-hover:translate-x-1 transition-transform" />
-        </Button>
-      </LocalizedClientLink>
+      <ButtonLink
+        href="/store"
+        size="large"
+        className="group px-8"
+        data-testid="empty-cart-explore-link"
+      >
+        {t("Explore products")}
+        <ArrowRightMini className="group-hover:translate-x-1 transition-transform" />
+      </ButtonLink>
     </div>
   )
 }

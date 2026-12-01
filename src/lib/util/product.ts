@@ -1,5 +1,6 @@
 import { HttpTypes } from "@medusajs/types";
 
 export const isSimpleProduct = (product: HttpTypes.StoreProduct): boolean => {
-    return product.options?.length === 1 && product.options[0].values?.length === 1;
+    // Nothing to choose: every option (if any) has a single value
+    return (product.options ?? []).every((o) => (o.values?.length ?? 0) <= 1);
 }

@@ -25,8 +25,8 @@ const OrderSummary = async ({ order }: OrderSummaryProps) => {
   return (
     <div>
       <h2 className="text-base-semi">{t("Order Summary")}</h2>
-      <div className="text-small-regular text-ui-fg-base my-2">
-        <div className="flex items-center justify-between text-base-regular text-ui-fg-base mb-2">
+      <div className="text-small-regular text-surface-on my-2">
+        <div className="flex items-center justify-between text-base-regular text-surface-on mb-2">
           <span>{t("Subtotal")}</span>
           <span>{getAmount(order.subtotal)}</span>
         </div>
@@ -52,8 +52,8 @@ const OrderSummary = async ({ order }: OrderSummaryProps) => {
             <span>{getAmount(order.tax_total)}</span>
           </div>
         </div>
-        <div className="h-px w-full border-b border-gray-200 dark:border-outline-variant border-dashed my-4" />
-        <div className="flex items-center justify-between text-base-regular text-ui-fg-base mb-2">
+        <div className="h-px w-full border-b border-outline-variant border-dashed my-4" />
+        <div className="flex items-center justify-between text-base-regular text-surface-on mb-2">
           <span>{t("Total")}</span>
           <span>{getAmount(order.total)}</span>
         </div>

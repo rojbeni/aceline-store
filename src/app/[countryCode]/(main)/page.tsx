@@ -3,10 +3,13 @@ import { Suspense } from "react"
 
 import FeaturedProducts from "@modules/home/components/featured-products"
 import { listCollections } from "@lib/data/collections"
+import { listCategories } from "@lib/data/categories"
 import { getRegion } from "@lib/data/regions"
 import { SortOptions } from "@modules/store/components/sort"
 import Hero from "@modules/home/components/hero"
 import Philosophy from "@modules/home/components/philosophy"
+import TrustStrip from "@modules/home/components/trust-strip"
+import CategoryTiles from "@modules/home/components/category-tiles"
 import NewArrivals from "@modules/home/components/new-arrivals"
 import SkeletonProductRail from "@modules/skeletons/templates/skeleton-product-rail"
 import JsonLd from "@modules/common/components/json-ld"
@@ -41,12 +44,18 @@ export default async function Home(props: {
   if (!region) {
     return null
   }
-  const { collections } = await listCollections({ fields: "id, handle, title", })
+  const [{ collections }, categories] = await Promise.all([
+    listCollections({ fields: "id, handle, title" }),
+    listCategories().catch(() => []),
+  ])
+  const topLevelCategories = categories.filter((c) => !c.parent_category)
 
   return (
     <>
       <JsonLd data={getSiteJsonLd(countryCode)} />
-      <Hero />
+      <Hero region={region} categories={topLevelCategories} />
+      <TrustStrip />
+      <CategoryTiles categories={topLevelCategories} />
 
       <Suspense fallback={<SkeletonProductRail />}>
         <NewArrivals region={region} />

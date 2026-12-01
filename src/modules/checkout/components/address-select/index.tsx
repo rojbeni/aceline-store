@@ -40,7 +40,7 @@ const AddressSelect = ({
     <Listbox onChange={handleSelect} value={selectedAddress?.id}>
       <div className="relative">
         <Listbox.Button
-          className="relative w-full flex justify-between items-center px-4 py-[10px] text-left bg-white dark:bg-surface-container cursor-default focus:outline-none border border-gray-200 dark:border-outline-variant rounded-rounded focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-white focus-visible:ring-offset-gray-300 focus-visible:ring-offset-2 focus-visible:border-gray-300 text-base-regular"
+          className="relative w-full flex justify-between items-center px-4 py-[10px] text-left bg-surface-container-lowest cursor-default focus:outline-none border border-outline-variant rounded-rounded focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-white focus-visible:ring-offset-surface focus-visible:ring-offset-2 focus-visible:border-outline-variant text-base-regular"
           data-testid="shipping-address-select"
         >
           {({ open }) => (
@@ -65,7 +65,7 @@ const AddressSelect = ({
           leaveTo="opacity-0"
         >
           <Listbox.Options
-            className="absolute z-20 w-full overflow-auto text-small-regular bg-white dark:bg-surface-container border border-top-0 border-gray-200 dark:border-outline-variant max-h-60 focus:outline-none sm:text-sm"
+            className="absolute z-20 w-full overflow-auto text-small-regular bg-surface-container-lowest border border-top-0 border-outline-variant max-h-60 focus:outline-none sm:text-sm"
             data-testid="shipping-address-options"
           >
             {addresses.map((address) => {
@@ -73,7 +73,7 @@ const AddressSelect = ({
                 <Listbox.Option
                   key={address.id}
                   value={address.id}
-                  className="cursor-default select-none relative pl-6 pr-10 hover:bg-gray-50 dark:hover:bg-surface-container-high py-4"
+                  className="cursor-default select-none relative pl-6 pr-10 hover:bg-surface-container-low py-4"
                   data-testid="shipping-address-option"
                 >
                   <div className="flex gap-x-4 items-start">
@@ -86,7 +86,7 @@ const AddressSelect = ({
                         {address.first_name} {address.last_name}
                       </span>
                       {address.company && (
-                        <span className="text-small-regular text-ui-fg-base">
+                        <span className="text-small-regular text-surface-on">
                           {address.company}
                         </span>
                       )}

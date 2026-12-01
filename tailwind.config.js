@@ -2,7 +2,6 @@ const path = require("path")
 
 module.exports = {
   darkMode: ["class", '[data-mode="dark"]'],
-  presets: [require("@medusajs/ui-preset")],
   content: [
     "./src/app/**/*.{js,ts,jsx,tsx}",
     "./src/pages/**/*.{js,ts,jsx,tsx}",
@@ -44,6 +43,14 @@ module.exports = {
           DEFAULT: 'var(--outline)',
           variant: 'var(--outline-variant)',
         },
+        // Lime is only legible on dark surfaces — accent-fg resolves to dark
+        // olive in light mode, so use it for accent text, icons and borders.
+        accent: {
+          fg: 'var(--accent-fg)',
+        },
+        focus: 'var(--focus-ring)',
+        danger: 'var(--danger)',
+        success: 'var(--success)',
       },
       borderRadius: {
         none: "0px",
@@ -67,6 +74,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ['var(--font-geist)', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-geist)', 'sans-serif'],
       },
       keyframes: {
         ring: {
@@ -151,7 +159,7 @@ module.exports = {
         "accordion-close":
           "accordion-slide-up 300ms cubic-bezier(0.87, 0, 0.13, 1) forwards",
         enter: "enter 200ms ease-out",
-        "slide-in": "slide-in 1.2s cubic-bezier(.41,.73,.51,1.02)",
+        "slide-in": "slide-in 300ms cubic-bezier(.41,.73,.51,1.02)",
         leave: "leave 150ms ease-in forwards",
       },
     },

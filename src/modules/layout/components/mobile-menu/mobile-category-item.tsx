@@ -23,7 +23,7 @@ const MobileCategoryItem = ({
       <div className="flex items-center justify-between">
         <LocalizedClientLink
           href={`/categories/${category.handle}`}
-          className="flex-1 py-1 text-ui-fg-base dark:text-surface-on"
+          className="flex min-h-[44px] flex-1 items-center text-surface-on"
           onClick={onNavigate}
           data-testid="mobile-menu-category-link"
         >
@@ -35,7 +35,7 @@ const MobileCategoryItem = ({
             onClick={() => setExpanded((prev) => !prev)}
             aria-label={expanded ? "Collapse" : "Expand"}
             aria-expanded={expanded}
-            className="p-2 text-surface-on-variant"
+            className="flex h-11 w-11 items-center justify-center text-surface-on-variant"
             data-testid="mobile-menu-category-toggle"
           >
             <ChevronDown
@@ -53,7 +53,7 @@ const MobileCategoryItem = ({
             <li key={child.id}>
               <LocalizedClientLink
                 href={`/categories/${child.handle}`}
-                className="block py-1 text-small-regular text-surface-on-variant"
+                className="flex min-h-[40px] items-center text-small-regular text-surface-on-variant"
                 onClick={onNavigate}
                 data-testid="mobile-menu-subcategory-link"
               >

@@ -1,69 +1,60 @@
+import { getLocale } from "@lib/data/locale-actions"
 import { listProducts } from "@lib/data/products"
-import { getRegion } from "@lib/data/regions"
+import { getTranslation } from "@lib/util/translations"
 import { HttpTypes } from "@medusajs/types"
-import Product from "../product-preview"
+import ProductRailCarousel from "@modules/home/components/featured-products/product-rail/product-rail-carousel"
+
+const RELATED_LIMIT = 9
 
 type RelatedProductsProps = {
   product: HttpTypes.StoreProduct
-  countryCode: string
+  region: HttpTypes.StoreRegion
 }
 
+// Same category first, falling back to the same collection — tag matching
+// was too narrow for single-piece resale stock and usually came back empty.
 export default async function RelatedProducts({
   product,
-  countryCode,
+  region,
 }: RelatedProductsProps) {
-  const region = await getRegion(countryCode)
+  const locale = await getLocale()
+  const t = (key: string) => getTranslation(locale, key)
 
-  if (!region) {
-    return null
+  const categoryId = product.categories?.[0]?.id
+  const queryParams: HttpTypes.StoreProductListParams = {
+    limit: RELATED_LIMIT + 1,
+    ...(categoryId
+      ? { category_id: [categoryId] }
+      : product.collection_id
+        ? { collection_id: [product.collection_id] }
+        : {}),
   }
-
-  // edit this function to define your related products logic
-  const queryParams: HttpTypes.StoreProductListParams = {}
-  if (region?.id) {
-    queryParams.region_id = region.id
-  }
-  if (product.collection_id) {
-    queryParams.collection_id = [product.collection_id]
-  }
-  if (product.tags) {
-    queryParams.tag_id = product.tags
-      .map((t) => t.id)
-      .filter(Boolean) as string[]
-  }
-  queryParams.is_giftcard = false
 
   const products = await listProducts({
+    regionId: region.id,
     queryParams,
-    countryCode,
-  }).then(({ response }) => {
-    return response.products.filter(
-      (responseProduct) => responseProduct.id !== product.id
-    )
   })
+    .then(({ response }) =>
+      response.products
+        .filter((p) => p.id !== product.id)
+        .slice(0, RELATED_LIMIT)
+    )
+    .catch(() => [])
 
   if (!products.length) {
     return null
   }
 
   return (
-    <div className="product-page-constraint">
-      <div className="flex flex-col items-center text-center mb-16">
-        <span className="text-base-regular text-gray-600 mb-6">
-          Related products
-        </span>
-        <p className="text-2xl-regular text-ui-fg-base max-w-lg">
-          You might also want to check out these products.
-        </p>
-      </div>
-
-      <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8">
-        {products.map((product) => (
-          <li key={product.id}>
-            <Product region={region} product={product} />
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ProductRailCarousel
+      title={t("You may also like")}
+      viewAllHref={
+        product.categories?.[0]?.handle
+          ? `/categories/${product.categories[0].handle}`
+          : "/store"
+      }
+      products={products}
+      region={region}
+    />
   )
 }

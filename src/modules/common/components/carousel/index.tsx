@@ -109,7 +109,7 @@ export default function Carousel({
                   type="button"
                   ref={index === 0 ? triggerRef : undefined}
                   onClick={() => setLightboxOpen(true)}
-                  className="absolute inset-0 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-container"
+                  className="absolute inset-0 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
                   aria-label={t("Open full-size image viewer")}
                 >
                   <Image
@@ -141,14 +141,14 @@ export default function Carousel({
           <div className="absolute inset-0 flex items-center justify-between p-4">
             <button
               onClick={scrollPrev}
-              className="pointer-events-auto rounded-full border border-white/10 bg-black/30 p-2.5 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container small:opacity-0 small:group-hover:opacity-100"
+              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus small:opacity-0 small:group-hover:opacity-100"
               aria-label={t("Previous image")}
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={scrollNext}
-              className="pointer-events-auto rounded-full border border-white/10 bg-black/30 p-2.5 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container small:opacity-0 small:group-hover:opacity-100"
+              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus small:opacity-0 small:group-hover:opacity-100"
               aria-label={t("Next image")}
             >
               <ChevronRight size={20} />
@@ -156,42 +156,29 @@ export default function Carousel({
           </div>
         )}
 
-        {/* Indicator Dots (mobile only) */}
-        {images.length > 1 && (
-          <div className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-0 small:hidden">
-            {scrollSnaps.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => scrollTo(i)}
-                // 24px tap target (Lighthouse target-size) around the 6px dot.
-                className="group/dot flex h-6 min-w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                aria-label={t("Go to image {n}").replace("{n}", `${i + 1}`)}
-              >
-                <span
-                  className={clx(
-                    "block h-1.5 rounded-full transition-all duration-300",
-                    selectedIndex === i
-                      ? "w-6 bg-white"
-                      : "w-1.5 bg-white/50 group-hover/dot:bg-white/80"
-                  )}
-                />
-              </button>
-            ))}
-          </div>
+        {/* Position counter (mobile only) — a dot per image overflowed the
+            screen on products with many photos; the thumbnail row navigates. */}
+        {scrollSnaps.length > 1 && (
+          <span
+            className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium tabular-nums text-white small:hidden"
+            aria-hidden
+          >
+            {selectedIndex + 1} / {scrollSnaps.length}
+          </span>
         )}
       </div>
 
-      {/* Thumbnail Navigation */}
+      {/* Thumbnail Navigation: one swipeable row on mobile, wrapping on desktop */}
       {images.length > 1 && (
-        <div className="mt-3 flex flex-wrap justify-center gap-2 py-1 small:justify-start">
+        <div className="-mx-6 mt-3 flex gap-2 overflow-x-auto px-6 py-1 no-scrollbar small:mx-0 small:flex-wrap small:overflow-visible small:px-0">
           {images.map((img, idx) => (
             <button
               key={idx}
               onClick={() => scrollTo(idx)}
               className={clx(
-                "relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-base border-2 transition-all duration-300 ease-in-out hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container",
+                "relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-base border-2 transition-all duration-300 ease-in-out hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                 selectedIndex === idx
-                  ? "border-primary-container opacity-100"
+                  ? "border-accent-fg opacity-100"
                   : "border-transparent opacity-60 hover:border-outline-variant hover:opacity-100"
               )}
               aria-label={t("Go to image {n}").replace("{n}", `${idx + 1}`)}
@@ -223,7 +210,7 @@ export default function Carousel({
             type="button"
             ref={closeRef}
             onClick={() => setLightboxOpen(false)}
-            className="absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-black/40 p-2.5 text-white transition-colors hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-black/40 p-2.5 text-white transition-colors hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             aria-label={t("Close image viewer")}
           >
             <X size={20} />
@@ -248,14 +235,14 @@ export default function Carousel({
               <div onClick={(e) => e.stopPropagation()}>
                 <button
                   onClick={scrollPrev}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/30 p-3 text-white backdrop-blur-md transition-all hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/30 p-3 text-white backdrop-blur-md transition-all hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   aria-label={t("Previous image")}
                 >
                   <ChevronLeft size={22} />
                 </button>
                 <button
                   onClick={scrollNext}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/30 p-3 text-white backdrop-blur-md transition-all hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/30 p-3 text-white backdrop-blur-md transition-all hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   aria-label={t("Next image")}
                 >
                   <ChevronRight size={22} />

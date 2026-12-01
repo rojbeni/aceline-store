@@ -1,15 +1,18 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { notFound } from "next/navigation"
 
-import InteractiveLink from "@modules/common/components/interactive-link"
+import { useTranslation } from "@lib/context/translation-context"
+import Breadcrumbs from "@modules/common/components/breadcrumbs"
+import ActiveFilters from "@modules/store/components/active-filters"
 import Filter, { OptionFilterGroup } from "@modules/store/components/filter"
-import { PriceBounds, PriceRange } from "@modules/store/components/filter/price-filter"
+import { PriceBounds } from "@modules/store/components/filter/price-filter"
 import ProductSort, { SortOptions } from "@modules/store/components/sort"
 import PaginatedProducts, {
   ProductGridData,
 } from "@modules/store/templates/paginated-products"
+import { useProductFilters } from "@modules/store/templates/use-product-filters"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 
@@ -26,23 +29,21 @@ export default function CategoryTemplate({
   countryCode: string
   initialData?: ProductGridData
 }) {
+  const { t } = useTranslation()
   const pageNumber = page ? parseInt(page) : 1
   const sort = sortBy || "created_at"
 
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
+  const {
+    selectedOptions,
+    priceRange,
+    setOption,
+    setPriceRange,
+    clearAll,
+    clearQuery,
+  } = useProductFilters()
   const [optionGroups, setOptionGroups] = useState<OptionFilterGroup[]>([])
-  const [priceRange, setPriceRange] = useState<PriceRange>({})
   const [priceBounds, setPriceBounds] = useState<PriceBounds>()
-
-  const handleOptionChange = useCallback((title: string, value: string) => {
-    setSelectedOptions((prev) => {
-      if (!value) {
-        const { [title]: _removed, ...rest } = prev
-        return rest
-      }
-      return { ...prev, [title]: value }
-    })
-  }, [])
+  const [resultCount, setResultCount] = useState<number>()
 
   const filter = useMemo(
     () => ({
@@ -59,7 +60,7 @@ export default function CategoryTemplate({
 
   const getParents = (category: HttpTypes.StoreProductCategory) => {
     if (category.parent_category) {
-      parents.push(category.parent_category)
+      parents.unshift(category.parent_category)
       getParents(category.parent_category)
     }
   }
@@ -68,47 +69,57 @@ export default function CategoryTemplate({
 
   return (
     <div
-      className="py-6 content-container"
+      className="py-6 small:py-10 content-container"
       data-testid="category-container"
     >
       <div className="w-full">
-        <div className="flex flex-col small:flex-row small:items-center justify-between mb-8 gap-4">
-          <div className="flex flex-row text-2xl-semi gap-4">
-            {parents &&
-              parents.map((parent) => (
-                <span key={parent.id} className="text-ui-fg-subtle">
-                  <LocalizedClientLink
-                    className="mr-4 hover:text-black"
-                    href={`/categories/${parent.handle}`}
-                    data-testid="sort-by-link"
-                  >
-                    {parent.name}
-                  </LocalizedClientLink>
-                  /
-                </span>
-              ))}
-            <h1 data-testid="category-page-title">{category.name}</h1>
+        <div className="mb-4">
+          <Breadcrumbs
+            items={[
+              { label: t("Home"), href: "/" },
+              { label: t("Store"), href: "/store" },
+              ...parents.map((parent) => ({
+                label: parent.name,
+                href: `/categories/${parent.handle}`,
+              })),
+              { label: category.name },
+            ]}
+          />
+        </div>
+        <div className="flex flex-col small:flex-row small:items-end justify-between mb-6 gap-4">
+          <div className="flex flex-col gap-y-2">
+            <h1
+              className="heading-display text-surface-on"
+              data-testid="category-page-title"
+            >
+              {category.name}
+            </h1>
+            {category.description && (
+              <p className="max-w-2xl text-sm text-surface-on-variant">
+                {category.description}
+              </p>
+            )}
           </div>
           <ProductSort sortBy={sort} />
         </div>
-        {category.description && (
-          <div className="mb-8 text-base-regular">
-            <p>{category.description}</p>
-          </div>
-        )}
-        {category.category_children && category.category_children.length > 0 && (
-          <div className="mb-8 text-base-large">
-            <ul className="grid grid-cols-1 gap-2">
-              {category.category_children?.map((c) => (
-                <li key={c.id}>
-                  <InteractiveLink href={`/categories/${c.handle}`}>
+        {category.category_children &&
+          category.category_children.length > 0 && (
+            <ul
+              className="-mx-6 mb-8 flex gap-2 overflow-x-auto px-6 no-scrollbar small:mx-0 small:flex-wrap small:px-0"
+              aria-label={t("Subcategories")}
+            >
+              {category.category_children.map((c) => (
+                <li key={c.id} className="shrink-0">
+                  <LocalizedClientLink
+                    href={`/categories/${c.handle}`}
+                    className="inline-flex min-h-[40px] items-center rounded-full border border-outline-variant px-4 text-small-semi text-surface-on transition-colors hover:border-accent-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  >
                     {c.name}
-                  </InteractiveLink>
+                  </LocalizedClientLink>
                 </li>
               ))}
             </ul>
-          </div>
-        )}
+          )}
         <div className="flex flex-col small:flex-row small:items-start gap-8">
           <Filter
             categories={[]}
@@ -116,21 +127,36 @@ export default function CategoryTemplate({
             onCategoryChange={() => {}}
             optionGroups={optionGroups}
             selectedOptions={selectedOptions}
-            onOptionChange={handleOptionChange}
+            onOptionChange={setOption}
             priceBounds={priceBounds}
             priceRange={priceRange}
             onPriceRangeChange={setPriceRange}
+            resultCount={resultCount}
+            onClearAll={clearAll}
             data-testid="category-filters"
           />
-          <PaginatedProducts
-            sortBy={sort}
-            page={pageNumber}
-            countryCode={countryCode}
-            filter={filter}
-            initialData={initialData}
-            onOptionGroupsChange={setOptionGroups}
-            onPriceBoundsChange={setPriceBounds}
-          />
+          <div className="w-full min-w-0">
+            <ActiveFilters
+              selectedOptions={selectedOptions}
+              priceRange={priceRange}
+              currencyCode={priceBounds?.currencyCode}
+              onClearQuery={clearQuery}
+              onOptionChange={setOption}
+              onPriceRangeChange={setPriceRange}
+              onClearAll={clearAll}
+            />
+            <PaginatedProducts
+              sortBy={sort}
+              page={pageNumber}
+              countryCode={countryCode}
+              filter={filter}
+              initialData={initialData}
+              onOptionGroupsChange={setOptionGroups}
+              onPriceBoundsChange={setPriceBounds}
+              onClearFilters={clearAll}
+              onResultCountChange={setResultCount}
+            />
+          </div>
         </div>
       </div>
     </div>

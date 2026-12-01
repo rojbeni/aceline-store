@@ -50,7 +50,7 @@ const CartLineItem = ({ item, currencyCode, inventory }: CartLineItemProps) => {
       <div className="flex flex-1 min-w-0 flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Text className="text-ui-fg-base truncate" data-testid="product-title">
+            <Text className="text-surface-on truncate" data-testid="product-title">
               {item.product_title}
             </Text>
             <LineItemOptions variant={item.variant} data-testid="product-variant" />

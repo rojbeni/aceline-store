@@ -41,9 +41,9 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
               onClick={() => updateOption(option.id, v)}
               key={v}
               className={clx(
-                "border text-small-regular font-medium h-9 rounded-lg px-3 flex-1 transition-all duration-200 ease-in-out hover:scale-[1.02] disabled:opacity-50 disabled:pointer-events-none min-w-[52px] cursor-pointer",
+                "border text-small-regular font-medium min-h-[44px] rounded-lg px-3 flex-1 transition-colors duration-200 ease-in-out disabled:opacity-50 disabled:pointer-events-none min-w-[52px] cursor-pointer",
                 {
-                  "border-primary-container bg-surface-container-high text-surface-on font-semibold ring-1 ring-primary-container":
+                  "border-accent-fg bg-surface-container-high text-surface-on font-semibold ring-1 ring-focus":
                     v === current,
                   "border-outline-variant bg-surface-container-low text-surface-on-variant hover:border-outline hover:text-surface-on hover:bg-surface-container":
                     v !== current && !isCurrentValDisabled,

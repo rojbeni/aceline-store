@@ -12,6 +12,8 @@ type Params = {
   }>
   searchParams: Promise<{
     sortBy?: SortOptions
+    category?: string
+    q?: string
   }>
 }
 
@@ -28,12 +30,18 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
 
 export default async function StorePage(props: Params) {
   const params = await props.params
-  const { sortBy } = await props.searchParams
+  const { sortBy, category, q } = await props.searchParams
   const [categories, initialData] = await Promise.all([
     // Only the category filter chips need these; the default fields include
     // every product, which would be serialized into the page.
     listCategories({ fields: "id,name" }),
-    listProductGrid({ countryCode: params.countryCode, sortBy }),
+    // Match the client's first render, which reads category/q from the URL
+    listProductGrid({
+      countryCode: params.countryCode,
+      sortBy,
+      categoryId: category,
+      q,
+    }),
   ])
 
   return (

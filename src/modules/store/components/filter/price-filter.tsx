@@ -44,7 +44,9 @@ const PriceFilter = ({
   return (
     <div className="flex flex-col gap-y-2" data-testid={dataTestId}>
       <Text className="text-xs font-semibold uppercase tracking-wider text-surface-on-variant">
-        {t("Price")} ({bounds.currencyCode.toUpperCase()})
+        {t("Price")} ({bounds.currencyCode.toLowerCase() === "tnd"
+          ? "DT"
+          : bounds.currencyCode.toUpperCase()})
       </Text>
       <div className="flex items-center gap-x-2">
         <input
@@ -57,7 +59,7 @@ const PriceFilter = ({
           onChange={(e) => setMinInput(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => e.key === "Enter" && commit()}
-          className="w-full min-w-0 rounded-base border border-outline-variant bg-surface-container-lowest px-2 py-1.5 text-small-regular text-surface-on focus:border-primary-container focus:outline-none"
+          className="w-full min-w-0 rounded-base border border-outline-variant bg-surface-container-lowest px-2 py-1.5 text-small-regular text-surface-on focus:border-focus focus:outline-none"
           aria-label={t("Minimum price")}
         />
         <span className="text-surface-on-variant">–</span>
@@ -71,7 +73,7 @@ const PriceFilter = ({
           onChange={(e) => setMaxInput(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => e.key === "Enter" && commit()}
-          className="w-full min-w-0 rounded-base border border-outline-variant bg-surface-container-lowest px-2 py-1.5 text-small-regular text-surface-on focus:border-primary-container focus:outline-none"
+          className="w-full min-w-0 rounded-base border border-outline-variant bg-surface-container-lowest px-2 py-1.5 text-small-regular text-surface-on focus:border-focus focus:outline-none"
           aria-label={t("Maximum price")}
         />
       </div>

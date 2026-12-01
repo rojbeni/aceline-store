@@ -54,7 +54,7 @@ const ProductSort = ({ sortBy, "data-testid": dataTestId }: SortProductsProps) =
         {({ open }) => (
           <>
             <ListboxButton
-              className="flex items-center gap-x-2 px-4 py-2 text-base-regular text-surface-on-variant bg-surface-container-low hover:bg-surface-container border border-outline-variant hover:text-surface-on rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container select-none"
+              className="flex items-center gap-x-2 px-4 py-2 text-base-regular text-surface-on-variant bg-surface-container-low hover:bg-surface-container border border-outline-variant hover:text-surface-on rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus select-none"
               data-testid="sort-button"
             >
               <ArrowUpDown className="w-4 h-4" />
@@ -85,7 +85,7 @@ const ProductSort = ({ sortBy, "data-testid": dataTestId }: SortProductsProps) =
                         <div className="flex items-center justify-between font-sans">
                           <span>{t(option.label)}</span>
                           {selected && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-accent-fg" />
                           )}
                         </div>
                       )}

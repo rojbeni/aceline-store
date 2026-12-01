@@ -1,9 +1,12 @@
+"use client"
+
 import { Container } from "@modules/common/components/ui"
 
 import ChevronDown from "@modules/common/icons/chevron-down"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
+import { useTranslation } from "@lib/context/translation-context"
 
 type OverviewProps = {
   customer: HttpTypes.StoreCustomer | null
@@ -11,14 +14,15 @@ type OverviewProps = {
 }
 
 const Overview = ({ customer, orders }: OverviewProps) => {
+  const { t, locale } = useTranslation()
   return (
     <div data-testid="overview-page-wrapper">
       <div className="hidden small:block">
-        <div className="text-xl-semi flex justify-between items-center mb-4">
+        <div className="heading-3 flex justify-between items-center mb-4">
           <span data-testid="welcome-message" data-value={customer?.first_name}>
             Hello {customer?.first_name}
           </span>
-          <span className="text-small-regular text-ui-fg-base">
+          <span className="text-small-regular text-surface-on">
             Signed in as:{" "}
             <span
               className="font-semibold"
@@ -29,37 +33,37 @@ const Overview = ({ customer, orders }: OverviewProps) => {
             </span>
           </span>
         </div>
-        <div className="flex flex-col py-8 border-t border-gray-200 dark:border-outline-variant">
+        <div className="flex flex-col py-8 border-t border-outline-variant">
           <div className="flex flex-col gap-y-4 h-full col-span-1 row-span-2 flex-1">
             <div className="flex items-start gap-x-16 mb-6">
               <div className="flex flex-col gap-y-4">
-                <h3 className="text-large-semi">Profile</h3>
+                <h3 className="text-large-semi">{t("Profile")}</h3>
                 <div className="flex items-end gap-x-2">
                   <span
-                    className="text-3xl-semi leading-none"
+                    className="heading-1 leading-none"
                     data-testid="customer-profile-completion"
                     data-value={getProfileCompletion(customer)}
                   >
                     {getProfileCompletion(customer)}%
                   </span>
-                  <span className="uppercase text-base-regular text-ui-fg-subtle">
-                    Completed
+                  <span className="uppercase text-base-regular text-surface-on-variant">
+                    {t("Completed")}
                   </span>
                 </div>
               </div>
 
               <div className="flex flex-col gap-y-4">
-                <h3 className="text-large-semi">Addresses</h3>
+                <h3 className="text-large-semi">{t("Addresses")}</h3>
                 <div className="flex items-end gap-x-2">
                   <span
-                    className="text-3xl-semi leading-none"
+                    className="heading-1 leading-none"
                     data-testid="addresses-count"
                     data-value={customer?.addresses?.length || 0}
                   >
                     {customer?.addresses?.length || 0}
                   </span>
-                  <span className="uppercase text-base-regular text-ui-fg-subtle">
-                    Saved
+                  <span className="uppercase text-base-regular text-surface-on-variant">
+                    {t("Saved")}
                   </span>
                 </div>
               </div>
@@ -67,7 +71,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
 
             <div className="flex flex-col gap-y-4">
               <div className="flex items-center gap-x-2">
-                <h3 className="text-large-semi">Recent orders</h3>
+                <h3 className="text-large-semi">{t("Recent orders")}</h3>
               </div>
               <ul
                 className="flex flex-col gap-y-4"
@@ -84,17 +88,17 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                         <LocalizedClientLink
                           href={`/account/orders/details/${order.id}`}
                         >
-                          <Container className="bg-gray-50 dark:bg-surface-container-high flex justify-between items-center p-4">
+                          <Container className="bg-surface-container-low flex justify-between items-center p-4">
                             <div className="grid grid-cols-3 grid-rows-2 text-small-regular gap-x-4 flex-1">
-                              <span className="font-semibold">Date placed</span>
+                              <span className="font-semibold">{t("Date placed")}</span>
                               <span className="font-semibold">
-                                Order number
+                                {t("Order number")}
                               </span>
                               <span className="font-semibold">
-                                Total amount
+                                {t("Total amount")}
                               </span>
                               <span data-testid="order-created-date">
-                                {new Date(order.created_at).toDateString()}
+                                {new Date(order.created_at).toLocaleDateString(locale ?? "fr-TN")}
                               </span>
                               <span
                                 data-testid="order-id"
@@ -124,7 +128,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                     )
                   })
                 ) : (
-                  <span data-testid="no-orders-message">No recent orders</span>
+                  <span data-testid="no-orders-message">{t("No recent orders")}</span>
                 )}
               </ul>
             </div>

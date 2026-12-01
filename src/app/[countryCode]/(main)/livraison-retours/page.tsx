@@ -16,7 +16,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
   return {
     title: "Livraison et retours",
-    description: `Livraison partout en Tunisie en ${SHIPPING_POLICY.deliveryDays} jours pour ${SHIPPING_POLICY.fee} ${SHIPPING_POLICY.currencyCode}. Droit de rétractation de ${RETURN_POLICY.windowWorkingDays} jours ouvrables conformément à la loi n° ${RETURN_POLICY.lawReference}.`,
+    description: `Livraison partout en Tunisie en ${SHIPPING_POLICY.deliveryDays} jours pour ${SHIPPING_POLICY.fee} ${SHIPPING_POLICY.currencyLabel}. Droit de rétractation de ${RETURN_POLICY.windowWorkingDays} jours ouvrables conformément à la loi n° ${RETURN_POLICY.lawReference}.`,
     alternates: await buildAlternates(
       countryCode,
       SUPPORT_PAGES.shippingReturns

@@ -8,6 +8,8 @@ export const SHIPPING_POLICY = {
   countryCode: "TN",
   fee: 7,
   currencyCode: "TND",
+  /** How shoppers write the currency — use in copy; currencyCode is for data. */
+  currencyLabel: "DT",
   /** Business days to prepare the order. */
   handlingDays: { min: 0, max: 1 },
   /** Business days in transit. */

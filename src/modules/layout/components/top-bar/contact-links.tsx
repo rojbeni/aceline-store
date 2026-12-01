@@ -15,7 +15,7 @@ type ContactLinksProps = {
 }
 
 const linkClassName =
-  "flex items-center gap-x-1.5 transition-colors hover:text-primary-container"
+  "flex items-center gap-x-1.5 transition-colors hover:text-accent-fg"
 
 export default function ContactLinks({
   callLabel,

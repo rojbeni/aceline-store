@@ -1,5 +1,6 @@
 "use client"
 
+import { clx } from "@modules/common/components/ui"
 import {
   Listbox,
   ListboxButton,
@@ -38,6 +39,7 @@ const getCountryCodeFromLocale = (localeCode: string): string => {
 }
 
 type LanguageSelectProps = {
+  inMenu?: boolean
   toggleState: StateType
   locales: Locale[]
   currentLocale: string | null
@@ -76,6 +78,7 @@ const LanguageSelect = ({
   toggleState,
   locales,
   currentLocale,
+  inMenu,
 }: LanguageSelectProps) => {
   const { t } = useTranslation()
   const [current, setCurrent] = useState<LanguageOption | undefined>(undefined)
@@ -133,8 +136,8 @@ const LanguageSelect = ({
         defaultValue={
           currentLocale
             ? options.find(
-              (o) => o.code.toLowerCase() === currentLocale.toLowerCase()
-            ) ?? DEFAULT_OPTION
+                (o) => o.code.toLowerCase() === currentLocale.toLowerCase()
+              ) ?? DEFAULT_OPTION
             : DEFAULT_OPTION
         }
         disabled={isPending}
@@ -143,13 +146,20 @@ const LanguageSelect = ({
           className="flex items-center gap-x-1.5 py-1"
           data-testid="language-select-button"
         >
-          <span className="sr-only small:not-sr-only">{t("Language:")}</span>
+          <span className={clx(!inMenu && "sr-only small:not-sr-only")}>
+            {t("Language:")}
+          </span>
           {current && (
             <span className="flex items-center gap-x-1.5">
               {current.countryCode && (
                 <RoundFlag countryCode={current.countryCode} />
               )}
-              <span className="hidden small:inline capitalize">
+              <span
+                className={clx(
+                  !inMenu && "sr-only small:not-sr-only",
+                  "capitalize"
+                )}
+              >
                 {isPending ? "..." : current.localizedName}
               </span>
             </span>
@@ -164,14 +174,19 @@ const LanguageSelect = ({
             leaveTo="opacity-0"
           >
             <ListboxOptions
-              className="absolute right-0 top-full mt-1 z-[900] w-56 max-h-[320px] overflow-y-auto no-scrollbar rounded-large border border-outline-variant bg-surface-container-high py-1 text-small-regular text-surface-on shadow-2xl"
+              className={clx(
+                inMenu
+                  ? "absolute left-0 bottom-full mb-1"
+                  : "absolute right-0 top-full mt-1",
+                "z-[900] w-56 max-h-[320px] overflow-y-auto no-scrollbar rounded-large border border-outline-variant bg-surface-container-high py-1 text-small-regular text-surface-on shadow-2xl"
+              )}
               static
             >
               {options.map((o) => (
                 <ListboxOption
                   key={o.code || "default"}
                   value={o}
-                  className="flex cursor-pointer items-center gap-x-2 px-3 py-2 data-[focus]:bg-surface-container-highest data-[selected]:text-primary-container capitalize"
+                  className="flex cursor-pointer items-center gap-x-2 px-3 py-2 data-[focus]:bg-surface-container-highest data-[selected]:text-accent-fg capitalize"
                 >
                   <RoundFlag countryCode={o.countryCode} />
                   {o.localizedName}

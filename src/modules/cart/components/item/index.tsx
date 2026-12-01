@@ -47,7 +47,7 @@ const Item = ({ item, type = "full", currencyCode, inventory }: ItemProps) => {
 
       <Table.Cell className="text-left">
         <Text
-          className="text-ui-fg-base"
+          className="text-surface-on"
           data-testid="product-title"
         >
           {item.product_title}
@@ -95,7 +95,7 @@ const Item = ({ item, type = "full", currencyCode, inventory }: ItemProps) => {
         >
           {type === "preview" && (
             <span className="flex gap-x-1 ">
-              <Text className="text-ui-fg-muted">{item.quantity}x </Text>
+              <Text className="text-surface-on-variant">{item.quantity}x </Text>
               <LineItemUnitPrice
                 item={item}
                 style="tight"

@@ -13,6 +13,10 @@ import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
 import { useTranslation } from "@lib/context/translation-context"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { Check } from "lucide-react"
+
+const ADDED_MESSAGE_MS = 5000
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
@@ -40,15 +44,35 @@ export default function ProductActions({
 
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
+  const [addStatus, setAddStatus] = useState<"idle" | "added" | "error">("idle")
   const countryCode = useParams().countryCode as string
 
-  // If there is only 1 variant, preselect the options
+  // If there is only 1 variant, preselect the options. Otherwise preselect
+  // every option that has a single value (e.g. Brand) — it isn't a choice.
   useEffect(() => {
     if (product.variants?.length === 1) {
       const variantOptions = optionsAsKeymap(product.variants[0].options)
       setOptions(variantOptions ?? {})
+      return
     }
-  }, [product.variants])
+    const fixed = Object.fromEntries(
+      (product.options ?? [])
+        .filter((o) => o.values?.length === 1)
+        .map((o) => [o.id, o.values![0].value])
+    )
+    if (Object.keys(fixed).length) {
+      setOptions((prev) => ({ ...fixed, ...prev }))
+    }
+  }, [product.variants, product.options])
+
+  const choosableOptions = useMemo(
+    () => (product.options ?? []).filter((o) => (o.values?.length ?? 0) > 1),
+    [product.options]
+  )
+  const fixedOptions = useMemo(
+    () => (product.options ?? []).filter((o) => o.values?.length === 1),
+    [product.options]
+  )
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -163,9 +187,24 @@ export default function ProductActions({
   const handleAddToCart = async () => {
     if (!selectedVariant?.id) return null
     setIsAdding(true)
-    await addToCart({ variantId: selectedVariant.id, quantity: 1, countryCode, })
-    setIsAdding(false)
+    setAddStatus("idle")
+    try {
+      await addToCart({ variantId: selectedVariant.id, quantity: 1, countryCode })
+      setAddStatus("added")
+    } catch {
+      setAddStatus("error")
+    } finally {
+      setIsAdding(false)
+    }
   }
+
+  // The success confirmation is non-critical (the cart badge also updates),
+  // so it clears itself; errors stay until the next attempt.
+  useEffect(() => {
+    if (addStatus !== "added") return
+    const timeout = setTimeout(() => setAddStatus("idle"), ADDED_MESSAGE_MS)
+    return () => clearTimeout(timeout)
+  }, [addStatus])
 
   return (
     <>
@@ -173,7 +212,21 @@ export default function ProductActions({
         <div>
           {product.variants && (
             <div className="flex flex-col gap-y-3">
-              {(product.options || []).map((option) => {
+              {fixedOptions.length > 0 && (
+                <dl className="flex flex-wrap gap-x-4 gap-y-1 text-small-regular">
+                  {fixedOptions.map((option) => (
+                    <div key={option.id} className="flex gap-x-1">
+                      <dt className="text-surface-on-variant">
+                        {t(option.title ?? "")} :
+                      </dt>
+                      <dd className="font-medium text-surface-on">
+                        {option.values?.[0]?.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {choosableOptions.map((option) => {
                 return (
                   <div key={option.id}>
                     <OptionSelect
@@ -207,16 +260,37 @@ export default function ProductActions({
             !isValidVariant
           }
           variant="primary"
-          className="w-full h-10 text-small-semi uppercase tracking-wider rounded-lg transition-all duration-300 transform active:scale-[0.98] hover:scale-[1.01] hover:shadow-lg dark:hover:neon-glow"
+          size="large"
+          className="w-full text-small-semi uppercase tracking-wider"
           isLoading={isAdding}
           data-testid="add-product-button"
         >
-          {!selectedVariant && !options
+          {!selectedVariant
             ? t("Select variant")
             : !inStock || !isValidVariant
               ? t("Out of stock")
               : t("Add to cart")}
         </Button>
+        <div aria-live="polite" className="min-h-[1.25rem]">
+          {addStatus === "added" && (
+            <p className="flex items-center gap-x-2 text-small-regular text-surface-on">
+              <Check className="h-4 w-4 text-accent-fg" aria-hidden />
+              {t("Added to your cart")}
+              <span aria-hidden>·</span>
+              <LocalizedClientLink
+                href="/cart"
+                className="font-semibold underline underline-offset-2"
+              >
+                {t("View cart")}
+              </LocalizedClientLink>
+            </p>
+          )}
+          {addStatus === "error" && (
+            <p role="alert" className="text-small-regular text-danger">
+              {t("Could not add this item to your cart. Please try again.")}
+            </p>
+          )}
+        </div>
         <MobileActions
           product={product}
           variant={selectedVariant}

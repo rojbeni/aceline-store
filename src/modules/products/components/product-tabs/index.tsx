@@ -1,8 +1,5 @@
 "use client"
 
-import { Star } from "lucide-react"
-
-import { Text } from "@modules/common/components/ui"
 import Back from "@modules/common/icons/back"
 import FastDelivery from "@modules/common/icons/fast-delivery"
 
@@ -26,10 +23,6 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
       label: t("Shipping & Returns"),
       component: <ShippingInfoTab />,
     },
-    {
-      label: t("Reviews"),
-      component: <ReviewsTab />,
-    },
   ]
 
   return (
@@ -50,53 +43,74 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
   )
 }
 
+// Specs are read from product metadata (set in the Medusa admin), so each
+// category shows what matters for it: rackets get head size/balance/pattern,
+// shoes get size and court surface. Only filled-in fields are rendered.
+const SPEC_FIELDS: { key: string; label: string; unit?: string }[] = [
+  { key: "head_size", label: "Head size", unit: "in²" },
+  { key: "unstrung_weight", label: "Unstrung weight", unit: "g" },
+  { key: "balance", label: "Balance", unit: "mm" },
+  { key: "string_pattern", label: "String pattern" },
+  { key: "grip_size", label: "Grip size" },
+  { key: "strings", label: "Strings" },
+  { key: "court_surface", label: "Court surface" },
+  { key: "shoe_size", label: "Size (EU)" },
+  { key: "outsole_wear", label: "Outsole wear" },
+  { key: "insole_wear", label: "Insole wear" },
+  { key: "model_year", label: "Model year" },
+]
+
 const ProductInfoTab = ({ product }: ProductTabsProps) => {
   const { t } = useTranslation()
+  const metadata = (product.metadata ?? {}) as Record<string, unknown>
+
+  const specs = [
+    ...(product.type?.value
+      ? [{ label: t("Type"), value: product.type.value }]
+      : []),
+    ...SPEC_FIELDS.filter(
+      ({ key }) => metadata[key] !== undefined && metadata[key] !== ""
+    ).map(({ key, label, unit }) => ({
+      label: t(label),
+      value: unit ? `${metadata[key]} ${unit}` : String(metadata[key]),
+    })),
+    ...(product.weight && metadata.unstrung_weight === undefined
+      ? [{ label: t("Weight"), value: `${product.weight} g` }]
+      : []),
+    ...(product.material
+      ? [{ label: t("Material"), value: product.material }]
+      : []),
+  ]
+
+  if (!specs.length) {
+    return (
+      <p className="py-4 text-sm text-surface-on-variant">
+        {t("Ask us on WhatsApp for extra photos")}
+      </p>
+    )
+  }
+
   return (
-    <div className="text-xsmall-regular py-4">
-      <div className="grid grid-cols-2 gap-x-6">
-        <div className="flex flex-col gap-y-3">
-          <div>
-            <span className="font-semibold">{t("Material")}</span>
-            <p>{product.material ? product.material : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">{t("Country of origin")}</span>
-            <p>{product.origin_country ? product.origin_country : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">{t("Type")}</span>
-            <p>{product.type ? product.type.value : "-"}</p>
-          </div>
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 py-4 text-sm">
+      {specs.map(({ label, value }) => (
+        <div key={label} className="flex flex-col">
+          <dt className="text-surface-on-variant">{label}</dt>
+          <dd className="font-medium text-surface-on">{value}</dd>
         </div>
-        <div className="flex flex-col gap-y-3">
-          <div>
-            <span className="font-semibold">{t("Weight")}</span>
-            <p>{product.weight ? `${product.weight} g` : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">{t("Dimensions")}</span>
-            <p>
-              {product.length && product.width && product.height
-                ? `${product.length}L x ${product.width}W x ${product.height}H`
-                : "-"}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+      ))}
+    </dl>
   )
 }
 
 const ShippingInfoTab = () => {
   const { t } = useTranslation()
   return (
-    <div className="text-xsmall-regular py-4">
+    <div className="text-sm py-4">
       <div className="grid grid-cols-1 gap-y-5">
         <div className="flex items-start gap-x-2.5 text-surface-on-variant">
           <FastDelivery
-            size={14}
-            className="text-primary-container flex-shrink-0"
+            size={16}
+            className="text-accent-fg flex-shrink-0"
           />
           <div>
             <span className="font-semibold text-surface-on">
@@ -111,14 +125,14 @@ const ShippingInfoTab = () => {
               )
                 .replace("{days}", `${SHIPPING_POLICY.deliveryDays}`)
                 .replace("{fee}", `${SHIPPING_POLICY.fee}`)
-                .replace("{currency}", SHIPPING_POLICY.currencyCode)}
+                .replace("{currency}", SHIPPING_POLICY.currencyLabel)}
             </p>
           </div>
         </div>
         <div className="flex items-start gap-x-2.5 text-surface-on-variant">
           <Back
-            size={14}
-            className="text-primary-container flex-shrink-0"
+            size={16}
+            className="text-accent-fg flex-shrink-0"
           />
           <div>
             <span className="font-semibold text-surface-on">
@@ -134,24 +148,6 @@ const ShippingInfoTab = () => {
             </p>
           </div>
         </div>
-      </div>
-    </div>
-  )
-}
-
-const ReviewsTab = () => {
-  return (
-    <div className="text-xsmall-regular py-4">
-      <div className="flex flex-col items-center gap-y-2 text-center">
-        <div className="flex items-center gap-x-1 text-surface-on-variant" aria-hidden="true">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star key={i} className="h-3.5 w-3.5" strokeWidth={1.5} />
-          ))}
-        </div>
-        <Text className="text-small-semi text-surface-on">No reviews yet</Text>
-        <Text className="max-w-sm text-xsmall-regular text-surface-on-variant">
-          Be the first to share what you think about this product.
-        </Text>
       </div>
     </div>
   )

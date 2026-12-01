@@ -1,9 +1,12 @@
+"use client"
+
 import { Disclosure } from "@headlessui/react"
 import { Badge, Button, clx } from "@modules/common/components/ui"
 import { useEffect } from "react"
 
 import useToggleState from "@lib/hooks/use-toggle-state"
 import { useFormStatus } from "react-dom"
+import { useTranslation } from "@lib/context/translation-context"
 
 type AccountInfoProps = {
   label: string
@@ -26,6 +29,7 @@ const AccountInfo = ({
   children,
   'data-testid': dataTestid
 }: AccountInfoProps) => {
+  const { t } = useTranslation()
   const { state, close, toggle } = useToggleState()
 
   const { pending } = useFormStatus()
@@ -45,7 +49,7 @@ const AccountInfo = ({
     <div className="text-small-regular" data-testid={dataTestid}>
       <div className="flex items-end justify-between">
         <div className="flex flex-col">
-          <span className="uppercase text-ui-fg-base">{label}</span>
+          <span className="uppercase text-surface-on">{label}</span>
           <div className="flex items-center flex-1 basis-0 justify-end gap-x-4">
             {typeof currentInfo === "string" ? (
               <span className="font-semibold" data-testid="current-info">{currentInfo}</span>
@@ -126,7 +130,7 @@ const AccountInfo = ({
                 type="submit"
                 data-testid="save-button"
               >
-                Save changes
+                {t("Save changes")}
               </Button>
             </div>
           </div>

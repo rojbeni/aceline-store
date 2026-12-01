@@ -114,12 +114,12 @@ const Payment = ({
   }, [isOpen])
 
   return (
-    <div className="bg-white dark:bg-transparent">
+    <div className="bg-surface-container-lowest dark:bg-transparent">
       <div className="flex flex-row items-center justify-between mb-6">
         <Heading
           level="h2"
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
+            "flex flex-row heading-2 gap-x-2 items-baseline",
             {
               "opacity-50 pointer-events-none select-none":
                 !isOpen && !paymentReady,
@@ -133,7 +133,7 @@ const Payment = ({
           <Text>
             <button
               onClick={handleEdit}
-              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="text-accent-fg hover:underline"
               data-testid="edit-payment-button"
             >
               {t("Edit")}
@@ -175,11 +175,11 @@ const Payment = ({
 
           {paidByGiftcard && (
             <div className="flex flex-col w-full small:w-1/3">
-              <Text className="text-ui-fg-base mb-1">
+              <Text className="text-surface-on mb-1">
                 {t("Payment method")}
               </Text>
               <Text
-                className="text-ui-fg-subtle"
+                className="text-surface-on-variant"
                 data-testid="payment-method-summary"
               >
                 {t("Gift card")}
@@ -213,11 +213,11 @@ const Payment = ({
           {cart && paymentReady && activeSession ? (
             <div className="flex flex-col small:flex-row items-start gap-4 small:gap-x-8 w-full">
               <div className="flex flex-col w-full small:w-1/3">
-                <Text className="text-ui-fg-base mb-1">
+                <Text className="text-surface-on mb-1">
                   {t("Payment method")}
                 </Text>
                 <Text
-                  className="text-ui-fg-subtle"
+                  className="text-surface-on-variant"
                   data-testid="payment-method-summary"
                 >
                   {activeSession?.provider_id && paymentInfoMap[activeSession.provider_id]?.title
@@ -226,14 +226,14 @@ const Payment = ({
                 </Text>
               </div>
               <div className="flex flex-col w-full small:w-1/3">
-                <Text className="text-ui-fg-base mb-1">
+                <Text className="text-surface-on mb-1">
                   {t("Payment details")}
                 </Text>
                 <div
-                  className="flex gap-2 text-ui-fg-subtle items-center"
+                  className="flex gap-2 text-surface-on-variant items-center"
                   data-testid="payment-details-summary"
                 >
-                  <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
+                  <Container className="flex items-center h-7 w-fit p-2 bg-surface-container-high">
                     {paymentInfoMap[selectedPaymentMethod]?.icon || (
                       <CreditCard />
                     )}
@@ -248,11 +248,11 @@ const Payment = ({
             </div>
           ) : paidByGiftcard ? (
             <div className="flex flex-col w-full small:w-1/3">
-              <Text className="text-ui-fg-base mb-1">
+              <Text className="text-surface-on mb-1">
                 {t("Payment method")}
               </Text>
               <Text
-                className="text-ui-fg-subtle"
+                className="text-surface-on-variant"
                 data-testid="payment-method-summary"
               >
                 {t("Gift card")}

@@ -24,7 +24,7 @@ export default function InfoCard({
       )}
       data-testid={dataTestId}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary-container text-primary-container">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent-fg text-accent-fg">
         {icon}
       </div>
       <div className="flex flex-col gap-y-2">

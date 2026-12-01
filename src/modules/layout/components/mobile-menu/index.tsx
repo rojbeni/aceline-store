@@ -7,13 +7,16 @@ import { HttpTypes } from "@medusajs/types"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import MobileCategoryItem from "./mobile-category-item"
+import ThemeToggle from "@modules/layout/components/theme-toggle"
 import { useTranslation } from "@lib/context/translation-context"
 
 type MobileMenuProps = {
   categories?: HttpTypes.StoreProductCategory[]
+  /** Pinned to the bottom of the panel (language / country pickers). */
+  footer?: React.ReactNode
 }
 
-const MobileMenu = ({ categories = [] }: MobileMenuProps) => {
+const MobileMenu = ({ categories = [], footer }: MobileMenuProps) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
@@ -22,7 +25,7 @@ const MobileMenu = ({ categories = [] }: MobileMenuProps) => {
     <>
       <button
         type="button"
-        className="small:hidden flex items-center justify-center h-8 w-8 text-ui-fg-base dark:text-surface-on"
+        className="small:hidden flex items-center justify-center h-11 w-11 rounded-full text-surface-on hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         onClick={() => setOpen(true)}
         aria-label={t("Open menu")}
         data-testid="mobile-menu-toggle"
@@ -57,32 +60,36 @@ const MobileMenu = ({ categories = [] }: MobileMenuProps) => {
               >
                 <Dialog.Panel className="w-screen max-w-xs h-full bg-surface-container-low border-l border-outline-variant flex flex-col">
                   <div className="flex items-center justify-between h-16 px-6 border-b border-outline-variant shrink-0">
-                    <span className="text-ui-fg-base dark:text-surface-on font-medium">Menu</span>
-                    <button
-                      type="button"
-                      onClick={close}
-                      aria-label={t("Close menu")}
-                      data-testid="mobile-menu-close"
-                    >
-                      <X size={20} className="text-ui-fg-base dark:text-surface-on" />
-                    </button>
+                    <span className="text-surface-on font-medium">{t("Menu")}</span>
+                    <div className="flex items-center gap-x-1 -mr-3">
+                      <ThemeToggle />
+                      <button
+                        type="button"
+                        onClick={close}
+                        aria-label={t("Close menu")}
+                        data-testid="mobile-menu-close"
+                        className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                      >
+                        <X size={20} className="text-surface-on" />
+                      </button>
+                    </div>
                   </div>
                   <nav className="flex flex-col gap-y-6 overflow-y-auto p-6 no-scrollbar">
                     <div className="flex flex-col gap-y-4">
                       <LocalizedClientLink
                         href="/account"
-                        className="flex items-center gap-x-3 text-ui-fg-base dark:text-surface-on"
+                        className="flex min-h-[44px] items-center gap-x-3 text-surface-on"
                         onClick={close}
                       >
                         <CircleUser size={20} />
-                        Account
+                        {t("Account")}
                       </LocalizedClientLink>
                       <LocalizedClientLink
                         href="/store"
-                        className="flex items-center gap-x-3 text-ui-fg-base dark:text-surface-on"
+                        className="flex min-h-[44px] items-center gap-x-3 text-surface-on"
                         onClick={close}
                       >
-                        Shop
+                        {t("Shop")}
                       </LocalizedClientLink>
                     </div>
 
@@ -98,6 +105,11 @@ const MobileMenu = ({ categories = [] }: MobileMenuProps) => {
                       </div>
                     )}
                   </nav>
+                  {footer && (
+                    <div className="mt-auto border-t border-outline-variant px-6 py-4 text-small-regular text-surface-on-variant">
+                      {footer}
+                    </div>
+                  )}
                 </Dialog.Panel>
               </Transition.Child>
             </div>

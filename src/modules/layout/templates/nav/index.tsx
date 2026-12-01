@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import Image from "next/image"
 
 import { listCategories } from "@lib/data/categories"
 import { getLocale } from "@lib/data/locale-actions"
@@ -9,9 +10,14 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import CartButton from "@modules/layout/components/cart-button"
 import MegaMenu from "@modules/layout/components/mega-menu"
 import MobileMenu from "@modules/layout/components/mobile-menu"
+import SearchForm from "@modules/layout/components/search-form"
 import ThemeToggle from "@modules/layout/components/theme-toggle"
 import TopBar from "@modules/layout/components/top-bar"
-import { CircleUser, ShoppingCart } from 'lucide-react';
+import LocaleSelectors from "@modules/layout/components/top-bar/locale-selectors"
+import { CircleUser, Search, ShoppingCart } from "lucide-react"
+
+const iconLinkClassName =
+  "flex h-11 w-11 items-center justify-center rounded-full text-surface-on transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
 
 export default async function Nav() {
   const [categories, regions, locales, currentLocale] = await Promise.all([
@@ -26,59 +32,89 @@ export default async function Nav() {
   )
 
   return (
-    <div>
+    <>
       <TopBar
         regions={regions}
         locales={locales}
         currentLocale={currentLocale}
         t={t}
       />
-      <header className="relative h-16 mx-auto border-b duration-200 border-ui-border-base">
-        <nav className="content-container flex items-center justify-between w-full h-full">
-          <div className="flex items-center h-full gap-x-8">
+      {/* Sticky so the cart and search stay reachable on long listings */}
+      <header className="sticky top-0 z-40 h-16 border-b border-outline-variant bg-surface">
+        <nav className="content-container relative flex items-center justify-between gap-x-4 w-full h-full">
+          <div className="flex items-center h-full gap-x-6">
             <LocalizedClientLink
-              className="hover:text-ui-fg-base"
+              className="flex items-center gap-x-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               href="/"
               data-testid="nav-logo-link"
+              aria-label="Aceline Store"
             >
-              Aceline Store
+              {/* Navy line-art mark — sits on a white disc so it reads in dark mode too */}
+              {/* eslint-disable-next-line no-restricted-syntax -- the logo disc is white in both themes */}
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white">
+                <Image
+                  src="/aceline.png"
+                  alt=""
+                  width={36}
+                  height={36}
+                  priority
+                />
+              </span>
+              <span className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-surface-on">
+                Aceline
+                <span className="text-accent-fg">.</span>
+              </span>
             </LocalizedClientLink>
             <MegaMenu categories={topLevelCategories} />
           </div>
 
-          <div className="flex items-center gap-x-6 h-full justify-end">
-            <div className="hidden small:flex items-center gap-x-6 h-full">
-              <ThemeToggle />
-              <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/account"
-                data-testid="nav-account-link"
-              >
-                <CircleUser></CircleUser>
-              </LocalizedClientLink>
-            </div>
-            <div className="small:hidden">
-              <ThemeToggle />
-            </div>
-            <MobileMenu categories={topLevelCategories} />
+          <div className="flex items-center gap-x-1 h-full justify-end">
+            <Suspense
+              fallback={
+                <span className={`small:hidden ${iconLinkClassName}`}>
+                  <Search size={20} aria-hidden />
+                </span>
+              }
+            >
+              <SearchForm />
+            </Suspense>
+            <ThemeToggle className="hidden small:flex" />
+            <LocalizedClientLink
+              className={`hidden small:flex ${iconLinkClassName}`}
+              href="/account"
+              data-testid="nav-account-link"
+              aria-label={t("Account")}
+            >
+              <CircleUser size={20} aria-hidden />
+            </LocalizedClientLink>
             <Suspense
               fallback={
                 <LocalizedClientLink
-                  className="hover:text-ui-fg-base"
+                  className={iconLinkClassName}
                   href="/cart"
                   data-testid="nav-cart-link"
+                  aria-label={t("Cart")}
                 >
-                  <div className="relative inline-flex items-center">
-                    <ShoppingCart size={20} />
-                  </div>
+                  <ShoppingCart size={20} aria-hidden />
                 </LocalizedClientLink>
               }
             >
               <CartButton />
             </Suspense>
+            <MobileMenu
+              categories={topLevelCategories}
+              footer={
+                <LocaleSelectors
+                  regions={regions}
+                  locales={locales}
+                  currentLocale={currentLocale}
+                  inMenu
+                />
+              }
+            />
           </div>
         </nav>
       </header>
-    </div>
+    </>
   )
 }

@@ -15,7 +15,7 @@ const InteractiveLink = ({
 }: InteractiveLinkProps) => {
   return (
     <LocalizedClientLink
-      className="flex gap-x-1 items-center group text-surface-on transition-colors dark:hover:text-primary-container"
+      className="flex gap-x-1 items-center group text-surface-on transition-colors hover:text-accent-fg"
       href={href}
       onClick={onClick}
       {...props}

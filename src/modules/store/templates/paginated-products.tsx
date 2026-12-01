@@ -6,7 +6,9 @@ import { HttpTypes } from "@medusajs/types"
 import { useTranslation } from "@lib/context/translation-context"
 import { listProductGrid } from "@lib/data/products"
 import { getProductPrice } from "@lib/util/get-product-price"
-import { clx, Text } from "@modules/common/components/ui"
+import { Button, clx, Text } from "@modules/common/components/ui"
+import ButtonLink from "@modules/common/components/button-link"
+import { SearchX } from "lucide-react"
 import ProductPreview from "@modules/products/components/product-preview"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
 import {
@@ -30,6 +32,9 @@ type PaginatedProductsProps = {
   initialData?: ProductGridData
   onOptionGroupsChange?: (groups: OptionFilterGroup[]) => void
   onPriceBoundsChange?: (bounds: PriceBounds | undefined) => void
+  /** Shown as "Clear filters" in the empty state when provided. */
+  onClearFilters?: () => void
+  onResultCountChange?: (count: number) => void
 }
 
 export default function PaginatedProducts({
@@ -40,6 +45,8 @@ export default function PaginatedProducts({
   initialData,
   onOptionGroupsChange,
   onPriceBoundsChange,
+  onClearFilters,
+  onResultCountChange,
 }: PaginatedProductsProps) {
   const { t } = useTranslation()
   const [products, setProducts] = useState<HttpTypes.StoreProduct[]>(
@@ -51,6 +58,7 @@ export default function PaginatedProducts({
   const [isPending, startTransition] = useTransition()
 
   const categoryId = filter?.categoryId
+  const q = filter?.q
   const selectedOptions = filter?.options
   const priceRange = filter?.priceRange
 
@@ -70,12 +78,13 @@ export default function PaginatedProducts({
         sortBy,
         countryCode,
         categoryId,
+        q: q || undefined,
       })
 
       setProducts(data.products)
       setRegion(data.region ?? undefined)
     })
-  }, [categoryId, sortBy, page, countryCode])
+  }, [categoryId, q, sortBy, page, countryCode])
 
   useEffect(() => {
     if (!onOptionGroupsChange) return
@@ -165,6 +174,10 @@ export default function PaginatedProducts({
     })
   }, [products, selectedOptions, priceRange, cheapestPriceByProductId])
 
+  useEffect(() => {
+    onResultCountChange?.(filteredProducts.length)
+  }, [filteredProducts.length, onResultCountChange])
+
   if ((isPending && products.length === 0) || !region) {
     return <SkeletonProductGrid />
   }
@@ -172,13 +185,31 @@ export default function PaginatedProducts({
   return (
     <div className="w-full">
       {filteredProducts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-y-1 rounded-large border border-outline-variant bg-surface-container-low px-6 py-24 text-center">
-          <Text className="text-surface-on text-base-semi">
-            {t("No products found")}
+        <div
+          className="flex flex-col items-center justify-center rounded-large border border-outline-variant bg-surface-container-low px-6 py-20 text-center"
+          data-testid="products-empty"
+        >
+          <div className="mb-5 rounded-full border border-outline-variant bg-surface p-4 text-surface-on-variant">
+            <SearchX className="h-7 w-7" aria-hidden />
+          </div>
+          <Text className="text-surface-on text-lg font-semibold">
+            {q
+              ? t("No results for “{q}”").replace("{q}", q)
+              : t("No products found")}
           </Text>
-          <Text className="text-surface-on-variant text-small-regular">
-            {t("Try adjusting or clearing your filters.")}
+          <Text className="mt-2 max-w-sm text-surface-on-variant text-small-regular">
+            {q
+              ? t("Check the spelling, or try a brand or a model name.")
+              : t("Try adjusting or clearing your filters.")}
           </Text>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {onClearFilters && (
+              <Button variant="secondary" onClick={onClearFilters}>
+                {t("Clear all")}
+              </Button>
+            )}
+            <ButtonLink href="/store">{t("View all")}</ButtonLink>
+          </div>
         </div>
       ) : (
         <>
@@ -192,7 +223,7 @@ export default function PaginatedProducts({
           </Text>
           <ul
             className={clx(
-              "grid grid-cols-2 w-full small:grid-cols-4 medium:grid-cols-5 large:grid-cols-6 gap-x-5 gap-y-6 transition-opacity duration-200 ease-out",
+              "grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-4 gap-y-8 small:gap-x-6 transition-opacity duration-200 ease-out",
               isPending && "opacity-60 pointer-events-none"
             )}
             data-testid="products-list"

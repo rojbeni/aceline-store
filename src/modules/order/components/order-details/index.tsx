@@ -11,7 +11,7 @@ type OrderDetailsProps = {
 }
 
 const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const formatStatus = (str: string) => {
     const formatted = str.split("_").join(" ")
 
@@ -25,7 +25,7 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
           <Fragment key={index}>
             {index > 0 && (
               <span
-                className="text-ui-fg-medium-plus font-semibold"
+                className="text-surface-on font-semibold"
                 data-testid="order-email"
               >
                 {order.email}
@@ -38,26 +38,26 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
       <Text className="mt-2">
         {t("Order date: ")}
         <span data-testid="order-date">
-          {new Date(order.created_at).toDateString()}
+          {new Date(order.created_at).toLocaleDateString(locale ?? "fr-TN")}
         </span>
       </Text>
-      <Text className="mt-2 text-ui-fg-interactive">
+      <Text className="mt-2 text-accent-fg">
         {t("Order number: ")}<span data-testid="order-id">{order.display_id}</span>
       </Text>
 
-      <div className="flex items-center text-compact-small gap-x-4 mt-4">
+      <div className="flex items-center text-sm gap-x-4 mt-4">
         {showStatus && (
           <>
             <Text>
               {t("Order status: ")}
-              <span className="text-ui-fg-subtle " data-testid="order-status">
+              <span className="text-surface-on-variant " data-testid="order-status">
                 {t(formatStatus(order.fulfillment_status))}
               </span>
             </Text>
             <Text>
               {t("Payment status: ")}
               <span
-                className="text-ui-fg-subtle "
+                className="text-surface-on-variant "
                 sata-testid="order-payment-status"
               >
                 {t(formatStatus(order.payment_status))}

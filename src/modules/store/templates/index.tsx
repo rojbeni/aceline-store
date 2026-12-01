@@ -1,14 +1,16 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { HttpTypes } from "@medusajs/types"
 
 import { useTranslation } from "@lib/context/translation-context"
+import ActiveFilters from "@modules/store/components/active-filters"
 import Filter, { OptionFilterGroup } from "@modules/store/components/filter"
-import { PriceBounds, PriceRange } from "@modules/store/components/filter/price-filter"
+import { PriceBounds } from "@modules/store/components/filter/price-filter"
 import ProductSort, { SortOptions } from "@modules/store/components/sort"
 
 import PaginatedProducts, { ProductGridData } from "./paginated-products"
+import { useProductFilters } from "./use-product-filters"
 
 const StoreTemplate = ({
   countryCode,
@@ -23,35 +25,29 @@ const StoreTemplate = ({
 }) => {
   const { t } = useTranslation()
   const sort = sortBy || "created_at"
-  const [selectedCategory, setSelectedCategory] = useState("")
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
+  const {
+    query,
+    selectedCategory,
+    selectedOptions,
+    priceRange,
+    setCategory,
+    setOption,
+    setPriceRange,
+    clearAll,
+    clearQuery,
+  } = useProductFilters()
   const [optionGroups, setOptionGroups] = useState<OptionFilterGroup[]>([])
-  const [priceRange, setPriceRange] = useState<PriceRange>({})
   const [priceBounds, setPriceBounds] = useState<PriceBounds>()
-
-  const handleCategoryChange = useCallback((value: string) => {
-    setSelectedCategory(value)
-    setSelectedOptions({})
-    setPriceRange({})
-  }, [])
-
-  const handleOptionChange = useCallback((title: string, value: string) => {
-    setSelectedOptions((prev) => {
-      if (!value) {
-        const { [title]: _removed, ...rest } = prev
-        return rest
-      }
-      return { ...prev, [title]: value }
-    })
-  }, [])
+  const [resultCount, setResultCount] = useState<number>()
 
   const filter = useMemo(
     () => ({
       categoryId: selectedCategory || undefined,
+      q: query || undefined,
       options: selectedOptions,
       priceRange,
     }),
-    [selectedCategory, selectedOptions, priceRange]
+    [selectedCategory, query, selectedOptions, priceRange]
   )
 
   const categoryOptions = useMemo(
@@ -59,39 +55,73 @@ const StoreTemplate = ({
     [categories]
   )
 
+  const categoryLabel = categoryOptions.find(
+    (c) => c.value === selectedCategory
+  )?.label
+
   return (
-    <div className="py-6 content-container" data-testid="category-container">
-      <div className="flex flex-col small:flex-row small:items-center justify-between gap-4 mb-8">
-        <h1
-          className="text-2xl-semi text-surface-on"
-          data-testid="store-page-title"
-        >
-          {t("Shop all second-hand tennis gear")}
-        </h1>
+    <div
+      className="py-6 small:py-10 content-container"
+      data-testid="category-container"
+    >
+      <div className="flex flex-col small:flex-row small:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col gap-y-2">
+          <h1
+            className="heading-display text-surface-on"
+            data-testid="store-page-title"
+          >
+            {query
+              ? t("Results for “{q}”").replace("{q}", query)
+              : t("Shop all second-hand tennis gear")}
+          </h1>
+          <p className="max-w-2xl text-sm text-surface-on-variant">
+            {t(
+              "Tennis shoes and gear, inspected and ready for their second life."
+            )}
+          </p>
+        </div>
         <ProductSort sortBy={sort} data-testid="store-sort" />
       </div>
       <div className="flex flex-col small:flex-row small:items-start gap-8">
         <Filter
           categories={categoryOptions}
           selectedCategory={selectedCategory}
-          onCategoryChange={handleCategoryChange}
+          onCategoryChange={setCategory}
           optionGroups={optionGroups}
           selectedOptions={selectedOptions}
-          onOptionChange={handleOptionChange}
+          onOptionChange={setOption}
           priceBounds={priceBounds}
           priceRange={priceRange}
           onPriceRangeChange={setPriceRange}
+          resultCount={resultCount}
+          onClearAll={clearAll}
           data-testid="store-filters"
         />
-        <PaginatedProducts
-          sortBy={sort}
-          page={1}
-          countryCode={countryCode}
-          filter={filter}
-          initialData={initialData}
-          onOptionGroupsChange={setOptionGroups}
-          onPriceBoundsChange={setPriceBounds}
-        />
+        <div className="w-full min-w-0">
+          <ActiveFilters
+            query={query}
+            categoryLabel={categoryLabel}
+            selectedOptions={selectedOptions}
+            priceRange={priceRange}
+            currencyCode={priceBounds?.currencyCode}
+            onClearQuery={clearQuery}
+            onClearCategory={() => setCategory("")}
+            onOptionChange={setOption}
+            onPriceRangeChange={setPriceRange}
+            onClearAll={clearAll}
+          />
+          <PaginatedProducts
+            sortBy={sort}
+            page={1}
+            countryCode={countryCode}
+            filter={filter}
+            initialData={initialData}
+            onOptionGroupsChange={setOptionGroups}
+            onPriceBoundsChange={setPriceBounds}
+            onClearFilters={clearAll}
+            onResultCountChange={setResultCount}
+          />
+        </div>
       </div>
     </div>
   )

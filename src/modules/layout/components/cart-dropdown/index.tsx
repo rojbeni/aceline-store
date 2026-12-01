@@ -25,7 +25,7 @@ const CartDropdown = ({
   const { isOpen, open, close } = useAutoOpenCart(totalItems)
 
   return (
-    <div className="h-full z-50">
+    <div className="flex h-full items-center z-50">
       <CartTriggerButton itemCount={totalItems} onClick={open} />
 
       <Transition show={isOpen} as={Fragment}>
@@ -60,13 +60,13 @@ const CartDropdown = ({
                     className="pointer-events-auto w-screen max-w-md"
                     data-testid="nav-cart-dropdown"
                   >
-                    <div className="flex h-full flex-col bg-white dark:bg-surface-container-lowest shadow-2xl border-l border-gray-200 dark:border-outline-variant text-ui-fg-base dark:text-surface-on">
+                    <div className="flex h-full flex-col bg-surface-container-lowest shadow-2xl border-l border-outline-variant text-surface-on">
                       {/* Header */}
-                      <div className="p-4 sm:p-6 flex items-center justify-between border-b border-gray-200 dark:border-outline-variant bg-gray-50/50 dark:bg-surface-container-low/50">
+                      <div className="p-4 sm:p-6 flex items-center justify-between border-b border-outline-variant bg-surface-container-low">
                         <h3 className="text-xl font-bold">{t("Cart")}</h3>
                         <button
                           onClick={close}
-                          className="p-2.5 hover:bg-gray-200 dark:hover:bg-surface-container-high rounded-full transition-all text-gray-400 dark:text-surface-on-variant hover:text-gray-600 dark:hover:text-surface-on"
+                          className="p-2.5 hover:bg-surface-container-high rounded-full transition-all text-outline hover:text-surface-on-variant"
                           data-testid="close-cart-button"
                           aria-label={t("Close cart")}
                         >

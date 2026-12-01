@@ -27,7 +27,7 @@ export default function FooterBottomBar({
           <LocalizedClientLink
             key={link.href}
             href={link.href}
-            className="transition-colors hover:text-primary-container"
+            className="transition-colors hover:text-accent-fg"
             data-testid={link["data-testid"]}
           >
             {link.label}

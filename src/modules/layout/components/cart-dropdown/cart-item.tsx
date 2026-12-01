@@ -19,7 +19,7 @@ const CartItemRow = ({ item, currencyCode, onNavigate }: CartItemRowProps) => {
 
   return (
     <div
-      className="flex gap-x-4 border-b border-gray-100 dark:border-outline-variant/40 pb-6 last:border-b-0 last:pb-0"
+      className="flex gap-x-4 border-b border-outline-variant pb-6 last:border-b-0 last:pb-0"
       data-testid="cart-item"
     >
       <LocalizedClientLink
@@ -51,7 +51,7 @@ const CartItemRow = ({ item, currencyCode, onNavigate }: CartItemRowProps) => {
               data-value={item.variant}
             />
             <span
-              className="text-small-regular text-gray-500 dark:text-surface-on-variant mt-0.5"
+              className="text-small-regular text-surface-on-variant mt-0.5"
               data-testid="cart-item-quantity"
               data-value={item.quantity}
             >
@@ -59,7 +59,7 @@ const CartItemRow = ({ item, currencyCode, onNavigate }: CartItemRowProps) => {
               {item.quantity}
             </span>
           </div>
-          <div className="shrink-0 font-semibold text-gray-900 dark:text-surface-on">
+          <div className="shrink-0 font-semibold text-surface-on">
             <LineItemPrice
               item={item}
               style="tight"
@@ -69,7 +69,7 @@ const CartItemRow = ({ item, currencyCode, onNavigate }: CartItemRowProps) => {
         </div>
         <DeleteButton
           id={item.id}
-          className="mt-2 text-ui-fg-subtle dark:text-surface-on-variant hover:text-ui-fg-base dark:hover:text-surface-on text-left self-start"
+          className="mt-2 text-surface-on-variant hover:text-surface-on text-left self-start"
           data-testid="cart-item-remove-button"
         >
           {t("Remove")}

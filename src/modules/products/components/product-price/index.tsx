@@ -17,6 +17,15 @@ export default function ProductPrice({
 
   const selectedPrice = variant ? variantPrice : cheapestPrice
 
+  // "From" only makes sense when variants are priced differently — most
+  // resale products have one price for every size.
+  const variantAmounts = new Set(
+    (product.variants ?? [])
+      .map((v) => v.calculated_price?.calculated_amount)
+      .filter((a) => a !== undefined && a !== null)
+  )
+  const hasPriceRange = variantAmounts.size > 1
+
   if (!selectedPrice) {
     return <div className="block w-24 h-7 rounded-base bg-surface-container-high animate-pulse" />
   }
@@ -24,8 +33,8 @@ export default function ProductPrice({
   return (
     <div className="flex flex-col gap-y-1 text-surface-on">
       <div className="flex items-center gap-x-2">
-        <span className="text-large-semi">
-          {!variant && `${t("From")} `}
+        <span className="text-2xl font-bold">
+          {!variant && hasPriceRange && `${t("From")} `}
           <span
             data-testid="product-price"
             data-value={selectedPrice.calculated_price_number}

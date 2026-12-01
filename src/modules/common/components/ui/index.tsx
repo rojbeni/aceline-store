@@ -64,6 +64,53 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   isLoading?: boolean
 }
 
+type ButtonStyleProps = {
+  variant?: ButtonProps["variant"]
+  size?: ButtonProps["size"]
+}
+
+// Shared so links styled as buttons (ButtonLink) look identical without
+// nesting a <button> inside an <a>.
+export const buttonClasses = ({
+  variant = "primary",
+  size = "medium",
+}: ButtonStyleProps = {}) =>
+  clsx(
+    "relative inline-flex gap-2 items-center justify-center rounded-lg font-medium transition-[background-color,filter,border-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50",
+    variant === "primary" &&
+      "bg-primary text-primary-foreground hover:brightness-125 dark:bg-primary-container dark:text-primary-foreground dark:hover:brightness-110",
+    variant === "secondary" &&
+      "bg-surface-container-lowest text-surface-on border border-outline-variant hover:bg-surface-container-low dark:bg-transparent dark:hover:bg-surface-container-high",
+    variant === "transparent" && "bg-transparent hover:bg-surface-container",
+    size === "small" && "h-9 px-3 text-sm",
+    size === "medium" && "h-11 px-5",
+    size === "large" && "h-12 px-6 text-base"
+  )
+
+export const Spinner = ({ className }: { className?: string }) => (
+  <svg
+    className={clsx("h-4 w-4 animate-spin", className)}
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="9"
+      stroke="currentColor"
+      strokeOpacity="0.25"
+      strokeWidth="3"
+    />
+    <path
+      d="M21 12a9 9 0 0 0-9-9"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
@@ -81,20 +128,25 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || isLoading}
-        className={clsx(
-          "inline-flex gap-2 items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-          variant === "primary" && "bg-black text-white hover:bg-gray-800 dark:bg-primary-container dark:text-black dark:hover:brightness-110",
-          variant === "secondary" &&
-            "bg-white text-black border border-gray-200 hover:bg-gray-50 dark:bg-transparent dark:text-primary dark:border-outline dark:hover:bg-surface-bright/20",
-          variant === "transparent" && "bg-transparent hover:bg-gray-100 dark:hover:bg-surface-bright/20",
-          size === "small" && "h-8 px-3 text-sm",
-          size === "medium" && "h-10 px-4",
-          size === "large" && "h-12 px-6 text-lg",
-          className
-        )}
+        aria-busy={isLoading || undefined}
+        className={clsx(buttonClasses({ variant, size }), className)}
         {...props}
       >
-        {isLoading ? "Loading..." : children}
+        {/* Label stays in the layout (and accessible name) while loading so
+            the button keeps its width; the spinner is overlaid on top. */}
+        <span
+          className={clsx(
+            "inline-flex items-center justify-center gap-2",
+            isLoading && "opacity-0"
+          )}
+        >
+          {children}
+        </span>
+        {isLoading && (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <Spinner />
+          </span>
+        )}
       </button>
     )
   }
@@ -109,7 +161,7 @@ export const Container = forwardRef<HTMLDivElement, ContainerProps>(
     return (
       <div
         ref={ref}
-        className={clsx("bg-white dark:bg-surface-container rounded-lg p-4", className)}
+        className={clsx("bg-surface-container-lowest rounded-lg p-4", className)}
         {...props}
       >
         {children}
@@ -135,7 +187,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
           color === "red" && "bg-red-100 text-red-700",
           color === "blue" && "bg-blue-100 text-blue-700",
           color === "orange" && "bg-orange-100 text-orange-700",
-          color === "grey" && "bg-gray-100 text-gray-700",
+          color === "grey" && "bg-surface-container text-surface-on-variant",
           color === "purple" && "bg-purple-100 text-purple-700",
           className
         )}
@@ -157,7 +209,7 @@ export const IconBadge = forwardRef<HTMLSpanElement, IconBadgeProps>(
       <span
         ref={ref}
         className={clsx(
-          "inline-flex items-center justify-center rounded-full bg-gray-100 dark:bg-surface-container-high p-1",
+          "inline-flex items-center justify-center rounded-full bg-surface-container p-1",
           className
         )}
         {...props}
@@ -178,7 +230,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       <button
         ref={ref}
         className={clsx(
-          "inline-flex items-center justify-center rounded-md p-2 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2",
+          "inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
           className
         )}
         {...props}
@@ -221,7 +273,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           className={clsx(
-            "flex h-10 w-full rounded-md border border-gray-200 dark:border-outline-variant bg-white dark:bg-surface-container px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:text-foreground",
+            "flex h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-surface-on px-3 py-2 text-sm placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}
@@ -292,7 +344,7 @@ const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       <tr
         ref={ref}
         className={clsx(
-          "border-b border-gray-200 dark:border-outline-variant transition-colors hover:bg-gray-50 dark:hover:bg-surface-container-high",
+          "border-b border-outline-variant transition-colors hover:bg-surface-container-low",
           className
         )}
         {...props}
@@ -312,7 +364,7 @@ const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(
       <th
         ref={ref}
         className={clsx(
-          "h-12 px-4 text-left align-middle font-medium text-gray-500 [&:has([role=checkbox])]:pr-0",
+          "h-12 px-4 text-left align-middle font-medium text-surface-on-variant [&:has([role=checkbox])]:pr-0",
           className
         )}
         {...props}
@@ -384,7 +436,7 @@ const RadioGroupItem = forwardRef<HTMLInputElement, RadioGroupItemProps>(
           type="radio"
           id={id}
           className={clsx(
-            "h-4 w-4 border-gray-300 text-gray-900 focus:ring-gray-900",
+            "h-4 w-4 border-outline-variant accent-surface-on dark:accent-primary-container focus:ring-focus",
             className
           )}
           {...props}
@@ -414,7 +466,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           type="checkbox"
           id={id}
           className={clsx(
-            "h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900",
+            "h-4 w-4 rounded border-outline-variant accent-surface-on dark:accent-primary-container focus:ring-focus",
             className
           )}
           {...props}

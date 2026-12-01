@@ -16,7 +16,7 @@ const LineItemOptions = ({
     <Text
       data-testid={dataTestid}
       data-value={dataValue}
-      className="inline-block text-ui-fg-subtle w-full overflow-hidden text-ellipsis"
+      className="inline-block text-surface-on-variant w-full overflow-hidden text-ellipsis"
     >
       Variant: {variant?.title}
     </Text>

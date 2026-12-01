@@ -32,7 +32,7 @@ const MegaMenu = ({ categories }: MegaMenuProps) => {
             <LocalizedClientLink
               key={category.id}
               href={`/categories/${category.handle}`}
-              className="flex h-full items-center px-3 text-small-semi hover:text-ui-fg-base"
+              className="flex h-full items-center px-3 text-small-semi hover:text-surface-on"
               data-testid="mega-menu-link"
             >
               {category.name}
@@ -49,8 +49,8 @@ const MegaMenu = ({ categories }: MegaMenuProps) => {
                 <LocalizedClientLink
                   href={`/categories/${category.handle}`}
                   className={clx(
-                    "flex h-full items-center pl-3 text-small-semi hover:text-ui-fg-base",
-                    { "text-ui-fg-base": open }
+                    "flex h-full items-center pl-3 text-small-semi hover:text-surface-on",
+                    { "text-surface-on": open }
                   )}
                   data-testid="mega-menu-link"
                 >
@@ -58,8 +58,8 @@ const MegaMenu = ({ categories }: MegaMenuProps) => {
                 </LocalizedClientLink>
                 <PopoverButton
                   className={clx(
-                    "flex h-full items-center pl-1 pr-3 hover:text-ui-fg-base focus:outline-none",
-                    { "text-ui-fg-base": open }
+                    "flex h-full items-center pl-1 pr-3 hover:text-surface-on focus:outline-none",
+                    { "text-surface-on": open }
                   )}
                   aria-label={`${t("Show subcategories")}: ${category.name}`}
                   data-testid="mega-menu-trigger"

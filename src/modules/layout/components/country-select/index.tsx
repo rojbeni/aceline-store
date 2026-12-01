@@ -1,5 +1,6 @@
 "use client"
 
+import { clx } from "@modules/common/components/ui"
 import {
   Listbox,
   ListboxButton,
@@ -23,11 +24,16 @@ type CountryOption = {
 }
 
 type CountrySelectProps = {
+  inMenu?: boolean
   toggleState: StateType
   regions: HttpTypes.StoreRegion[]
 }
 
-const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
+const CountrySelect = ({
+  toggleState,
+  regions,
+  inMenu,
+}: CountrySelectProps) => {
   const { t } = useTranslation()
   const [current, setCurrent] = useState<CountryOption | undefined>(undefined)
 
@@ -77,11 +83,15 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
           className="flex items-center gap-x-1.5 py-1"
           data-testid="country-select-button"
         >
-          <span className="sr-only small:not-sr-only">{t("Shipping to:")}</span>
+          <span className={clx(!inMenu && "sr-only small:not-sr-only")}>
+            {t("Shipping to:")}
+          </span>
           {current && (
             <span className="flex items-center gap-x-1.5">
               <RoundFlag countryCode={current.country ?? ""} />
-              <span className="hidden small:inline">{current.label}</span>
+              <span className={clx(!inMenu && "sr-only small:not-sr-only")}>
+                {current.label}
+              </span>
             </span>
           )}
         </ListboxButton>
@@ -94,7 +104,12 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
             leaveTo="opacity-0"
           >
             <ListboxOptions
-              className="absolute right-0 top-full mt-1 z-[900] w-56 max-h-[320px] overflow-y-auto no-scrollbar rounded-large border border-outline-variant bg-surface-container-high py-1 text-small-regular text-surface-on shadow-2xl"
+              className={clx(
+                inMenu
+                  ? "absolute left-0 bottom-full mb-1"
+                  : "absolute right-0 top-full mt-1",
+                "z-[900] w-56 max-h-[320px] overflow-y-auto no-scrollbar rounded-large border border-outline-variant bg-surface-container-high py-1 text-small-regular text-surface-on shadow-2xl"
+              )}
               static
             >
               {options?.map((o, index) => {
@@ -102,7 +117,7 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
                   <ListboxOption
                     key={index}
                     value={o}
-                    className="flex cursor-pointer items-center gap-x-2 px-3 py-2 data-[focus]:bg-surface-container-highest data-[selected]:text-primary-container"
+                    className="flex cursor-pointer items-center gap-x-2 px-3 py-2 data-[focus]:bg-surface-container-highest data-[selected]:text-accent-fg"
                   >
                     <RoundFlag countryCode={o?.country ?? ""} />
                     {o?.label}

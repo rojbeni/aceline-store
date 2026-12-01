@@ -1,16 +1,19 @@
-import { Button } from "@modules/common/components/ui"
+"use client"
+
 import { useMemo } from "react"
 
 import Thumbnail from "@modules/products/components/thumbnail"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import ButtonLink from "@modules/common/components/button-link"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
+import { useTranslation } from "@lib/context/translation-context"
 
 type OrderCardProps = {
   order: HttpTypes.StoreOrder
 }
 
 const OrderCard = ({ order }: OrderCardProps) => {
+  const { t, locale } = useTranslation()
   const numberOfLines = useMemo(() => {
     return (
       order.items?.reduce((acc, item) => {
@@ -24,13 +27,13 @@ const OrderCard = ({ order }: OrderCardProps) => {
   }, [order])
 
   return (
-    <div className="bg-white dark:bg-transparent flex flex-col" data-testid="order-card">
+    <div className="bg-surface-container-lowest dark:bg-transparent flex flex-col" data-testid="order-card">
       <div className="uppercase text-large-semi mb-1">
         #<span data-testid="order-display-id">{order.display_id}</span>
       </div>
-      <div className="flex items-center divide-x divide-gray-200 dark:divide-outline-variant text-small-regular text-ui-fg-base">
+      <div className="flex items-center divide-x divide-outline-variant text-small-regular text-surface-on">
         <span className="pr-2" data-testid="order-created-at">
-          {new Date(order.created_at).toDateString()}
+          {new Date(order.created_at).toLocaleDateString(locale ?? "fr-TN")}
         </span>
         <span className="px-2" data-testid="order-amount">
           {convertToLocale({
@@ -51,9 +54,9 @@ const OrderCard = ({ order }: OrderCardProps) => {
               data-testid="order-item"
             >
               <Thumbnail thumbnail={i.thumbnail} images={[]} size="full" />
-              <div className="flex items-center text-small-regular text-ui-fg-base">
+              <div className="flex items-center text-small-regular text-surface-on">
                 <span
-                  className="text-ui-fg-base font-semibold"
+                  className="text-surface-on font-semibold"
                   data-testid="item-title"
                 >
                   {i.title}
@@ -66,19 +69,21 @@ const OrderCard = ({ order }: OrderCardProps) => {
         })}
         {numberOfProducts > 4 && (
           <div className="w-full h-full flex flex-col items-center justify-center">
-            <span className="text-small-regular text-ui-fg-base">
+            <span className="text-small-regular text-surface-on">
               + {numberOfLines - 4}
             </span>
-            <span className="text-small-regular text-ui-fg-base">more</span>
+            <span className="text-small-regular text-surface-on">more</span>
           </div>
         )}
       </div>
       <div className="flex justify-end">
-        <LocalizedClientLink href={`/account/orders/details/${order.id}`}>
-          <Button data-testid="order-details-link" variant="secondary">
-            See details
-          </Button>
-        </LocalizedClientLink>
+        <ButtonLink
+          href={`/account/orders/details/${order.id}`}
+          variant="secondary"
+          data-testid="order-details-link"
+        >
+          {t("See details")}
+        </ButtonLink>
       </div>
     </div>
   )
