@@ -204,7 +204,7 @@ function FreeShippingPopup({
   return (
     <div
       className={clx(
-        "fixed bottom-5 right-5 flex flex-col items-end gap-2 transition-[opacity,transform,visibility] duration-200 ease-out z-10",
+        "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] flex flex-col items-end gap-2 transition-[opacity,transform,visibility] duration-200 ease-out z-10",
         {
           "opacity-0 invisible translate-y-2 delay-1000": price.target_reached,
           "opacity-0 invisible translate-y-2": isClosed,

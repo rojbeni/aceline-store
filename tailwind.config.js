@@ -2,6 +2,9 @@ const path = require("path")
 
 module.exports = {
   darkMode: ["class", '[data-mode="dark"]'],
+  // hover: only applies on devices that can hover, so a tapped card or
+  // button doesn't stay in its hover state on a phone.
+  future: { hoverOnlyWhenSupported: true },
   content: [
     "./src/app/**/*.{js,ts,jsx,tsx}",
     "./src/pages/**/*.{js,ts,jsx,tsx}",

@@ -1,11 +1,12 @@
 import { getBaseURL } from "@lib/util/env"
 import { DEFAULT_DESCRIPTION, SITE_NAME } from "@lib/util/seo"
-import { Metadata } from "next"
+import { Metadata, Viewport } from "next"
 import { Barlow_Condensed, Geist } from 'next/font/google';
 import "styles/globals.css"
 import { GoogleAnalytics } from "@next/third-parties/google"
 import { getLocale } from "@lib/data/locale-actions"
 import { TranslationProvider } from "@lib/context/translation-context"
+import { THEME_COLORS } from "@lib/util/theme-colors"
 
 // Variable font — every weight from 100–900 is available, so font-semibold /
 // font-bold render true weights instead of browser-faked bold.
@@ -31,6 +32,16 @@ export const metadata: Metadata = {
   },
 }
 
+// viewport-fit=cover lets fixed bars reach the screen edge; they pad
+// themselves back with env(safe-area-inset-*). resizes-content makes the
+// Android keyboard shrink the layout so bottom-pinned UI stays visible.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+}
+
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const locale = await getLocale()
   const langCode = locale ? locale.split("-")[0].toLowerCase() : "en"
@@ -38,9 +49,12 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   return (
     <html lang={langCode} className={`${font.variable} ${displayFont.variable}`} suppressHydrationWarning>
       <head>
+        {/* Browser chrome / status bar colour. The theme is a class, not the
+            OS setting, so the value is set from the theme, not a media query. */}
+        <meta name="theme-color" content={THEME_COLORS.dark} />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t="dark"}var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.setAttribute("data-mode",t)}catch(e){document.documentElement.classList.add("dark")}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t="dark"}var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.setAttribute("data-mode",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"${THEME_COLORS.dark}":"${THEME_COLORS.light}"}catch(e){document.documentElement.classList.add("dark")}})();`,
           }}
         />
       </head>

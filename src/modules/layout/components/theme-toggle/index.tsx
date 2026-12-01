@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 
 import { useTranslation } from "@lib/context/translation-context"
+import { THEME_COLORS } from "@lib/util/theme-colors"
 import { Moon, Sun } from "lucide-react"
 
 type Theme = "light" | "dark"
@@ -17,6 +18,9 @@ const applyTheme = (theme: Theme) => {
   )
   root.classList.toggle("dark", theme === "dark")
   root.setAttribute("data-mode", theme)
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", THEME_COLORS[theme])
   try {
     localStorage.setItem("theme", theme)
   } catch (e) {

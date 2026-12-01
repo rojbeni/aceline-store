@@ -36,3 +36,13 @@ Dev-only toggle at the bottom of `localhost:8000/tn` (`?data=worst|empty|one|hug
 - [x] A 0 DT price showed "Prix indisponible". *`== null` check in `getPricesForVariant`.*
 - [ ] Size row counts only the first 100 products — fix with server-side filtering (#7).
 - [ ] Decisions: size range on cards with more than 3 sizes; horizontal size row on mobile; "Pointure" vs "Taille" on shoe cards.
+
+### Mobile baseline (mobile-native, 2026-12-01)
+
+- [x] Viewport: `viewport-fit=cover`, `interactive-widget=resizes-content` (`app/layout.tsx`). This also turns on the `env(safe-area-inset-bottom)` padding that the buy bar and filter sheet already had.
+- [x] `theme-color` follows the class-based theme (init script + toggle), `color-scheme` per theme.
+- [x] Tailwind `hoverOnlyWhenSupported`: all 33 `hover:` rules on the homepage are now behind `(hover: hover) and (pointer: fine)`; `.performance-card:hover` gated by hand.
+- [x] Global: no tap highlight, no text inflation, `touch-action: manipulation` on controls, no long-press select on buttons, 16px fields on touch (no iOS zoom).
+- [x] Safe areas: `content-container` sides, cart drawer checkout footer, mobile menu footer, free-shipping nudge.
+- [x] Sheets: `85dvh` / `75dvh`, `overscroll-contain` on the drawer, menu and filter lists; carousels `touch-pan-y`.
+- [ ] Check on a real phone (iPhone + Android): see the list in the session notes.

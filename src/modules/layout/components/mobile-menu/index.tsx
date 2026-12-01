@@ -74,7 +74,7 @@ const MobileMenu = ({ categories = [], footer }: MobileMenuProps) => {
                       </button>
                     </div>
                   </div>
-                  <nav className="flex flex-col gap-y-6 overflow-y-auto p-6 no-scrollbar">
+                  <nav className="flex flex-col gap-y-6 overflow-y-auto overscroll-contain p-6 no-scrollbar">
                     <div className="flex flex-col gap-y-4">
                       <LocalizedClientLink
                         href="/account"
@@ -106,7 +106,7 @@ const MobileMenu = ({ categories = [], footer }: MobileMenuProps) => {
                     )}
                   </nav>
                   {footer && (
-                    <div className="mt-auto border-t border-outline-variant px-6 py-4 text-small-regular text-surface-on-variant">
+                    <div className="mt-auto border-t border-outline-variant px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-small-regular text-surface-on-variant">
                       {footer}
                     </div>
                   )}

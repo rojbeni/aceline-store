@@ -18,7 +18,7 @@ const CartSummaryFooter = ({
   const { t } = useTranslation()
 
   return (
-    <div className="p-4 sm:p-6 flex flex-col gap-y-4 text-small-regular border-t border-outline-variant bg-surface-container-low">
+    <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col gap-y-4 text-small-regular border-t border-outline-variant bg-surface-container-low">
       <div className="flex items-center justify-between gap-2">
         <span className="text-base font-semibold text-surface-on">
           {t("Subtotal")}{" "}

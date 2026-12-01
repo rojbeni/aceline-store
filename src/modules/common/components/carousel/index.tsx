@@ -95,7 +95,7 @@ export default function Carousel({
       <div className="relative w-full group">
         {/* Viewport wrapper for Embla */}
         <div
-          className="overflow-hidden rounded-large border border-outline-variant bg-surface-container-low performance-card"
+          className="overflow-hidden touch-pan-y rounded-large border border-outline-variant bg-surface-container-low performance-card"
           ref={emblaRef}
         >
           {/* Container */}

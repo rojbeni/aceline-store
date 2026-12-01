@@ -205,7 +205,7 @@ const Filter = ({
           className="fixed inset-0 bg-black/60 transition-opacity duration-200 data-[closed]:opacity-0"
           transition
         />
-        <div className="fixed inset-x-0 bottom-0 flex max-h-[85vh]">
+        <div className="fixed inset-x-0 bottom-0 flex max-h-[85dvh]">
           <DialogPanel
             transition
             className="flex w-full flex-col rounded-t-large border-t border-outline-variant bg-surface transition-transform duration-300 ease-out data-[closed]:translate-y-full"
@@ -225,7 +225,7 @@ const Filter = ({
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-4 py-2">{sections}</div>
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-2">{sections}</div>
             <div className="flex gap-3 border-t border-outline-variant px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               {activeCount > 0 && onClearAll && (
                 <Button variant="secondary" size="large" onClick={onClearAll}>

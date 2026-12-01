@@ -59,6 +59,47 @@
     --success: #c3f400;
   }
 
+  html {
+    /* No grey flash on tap; every control has its own :active state */
+    -webkit-tap-highlight-color: transparent;
+    /* No font inflation when the phone rotates to landscape */
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  .dark,
+  [data-mode="dark"] {
+    color-scheme: dark;
+  }
+
+  /* Fire click on touch without waiting to rule out a double-tap zoom */
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+
+  /* Long-press on a control should not select its label */
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* iOS zooms into any field under 16px and never zooms back out. Touch only,
+     so desktop keeps the smaller text-sm fields; !important because the size
+     comes from utility classes on each input. */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
   body {
     background-color: var(--surface);
     color: var(--foreground);
@@ -89,9 +130,11 @@
     box-shadow: 0 0 20px rgba(195, 244, 0, 0.15);
   }
 
-  .performance-card:hover {
-    border-color: var(--accent-fg);
-    transition: border-color 0.2s ease;
+  @media (hover: hover) and (pointer: fine) {
+    .performance-card:hover {
+      border-color: var(--accent-fg);
+      transition: border-color 0.2s ease;
+    }
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -159,6 +202,9 @@
 
   .content-container {
     @apply max-w-[1440px] w-full mx-auto px-6;
+    /* Landscape iPhone: keep content clear of the notch (viewport-fit=cover) */
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
   }
 
   .contrast-btn {

@@ -93,7 +93,7 @@ const ProductRailCarousel = ({
         </div>
       </div>
 
-      <div className="overflow-hidden" ref={emblaRef}>
+      <div className="overflow-hidden touch-pan-y" ref={emblaRef}>
         <div className="flex gap-x-6">
           {products.map((product) => (
             <div
