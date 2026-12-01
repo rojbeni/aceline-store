@@ -33,6 +33,31 @@ const optionsAsKeymap = (
   }, {})
 }
 
+/**
+ * Starting selection: the variant in `?v_id=` if any; the only variant when
+ * there is one; otherwise every option with a single value (e.g. Brand),
+ * since that isn't a choice.
+ */
+const getInitialOptions = (
+  product: HttpTypes.StoreProduct,
+  variantId: string | null
+): Record<string, string | undefined> => {
+  const fromUrl = variantId
+    ? product.variants?.find((v) => v.id === variantId)
+    : undefined
+  if (fromUrl) {
+    return optionsAsKeymap(fromUrl.options) ?? {}
+  }
+  if (product.variants?.length === 1) {
+    return optionsAsKeymap(product.variants[0].options) ?? {}
+  }
+  return Object.fromEntries(
+    (product.options ?? [])
+      .filter((o) => o.values?.length === 1)
+      .map((o) => [o.id, o.values![0].value])
+  )
+}
+
 export default function ProductActions({
   product,
   disabled,
@@ -42,28 +67,21 @@ export default function ProductActions({
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const [options, setOptions] = useState<Record<string, string | undefined>>({})
+  // Chosen during the first render (not in an effect) so the server HTML
+  // already shows "Add to cart" for a one-variant product.
+  const [options, setOptions] = useState(() =>
+    getInitialOptions(product, searchParams.get("v_id"))
+  )
   const [isAdding, setIsAdding] = useState(false)
   const [addStatus, setAddStatus] = useState<"idle" | "added" | "error">("idle")
   const countryCode = useParams().countryCode as string
 
-  // If there is only 1 variant, preselect the options. Otherwise preselect
-  // every option that has a single value (e.g. Brand) — it isn't a choice.
-  useEffect(() => {
-    if (product.variants?.length === 1) {
-      const variantOptions = optionsAsKeymap(product.variants[0].options)
-      setOptions(variantOptions ?? {})
-      return
-    }
-    const fixed = Object.fromEntries(
-      (product.options ?? [])
-        .filter((o) => o.values?.length === 1)
-        .map((o) => [o.id, o.values![0].value])
-    )
-    if (Object.keys(fixed).length) {
-      setOptions((prev) => ({ ...fixed, ...prev }))
-    }
-  }, [product.variants, product.options])
+  // Same component instance can be reused for another product
+  const [optionsFor, setOptionsFor] = useState(product.id)
+  if (optionsFor !== product.id) {
+    setOptionsFor(product.id)
+    setOptions(getInitialOptions(product, null))
+  }
 
   const choosableOptions = useMemo(
     () => (product.options ?? []).filter((o) => (o.values?.length ?? 0) > 1),

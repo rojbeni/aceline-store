@@ -5,7 +5,7 @@
 - **#8 collection links:** "Voir tout" on collection rails needs a collection page, which doesn't exist yet. Social proof needs your content.
 - **#9 footer About column, FAQ and payment icons:** need pages and your payment methods.
 - **#12 image sizes:** not measured.
-- **#21 product page:** "Sélectionner une variante" flashes on a direct load until the client preselects the only variant. Preselect it on the server.
+- [x] **#21 product page:** "Sélectionner une variante" flashed on a direct load. *Done: the starting selection (`?v_id=`, the only variant, or single-value options) is set in the initial state, so the server HTML already reads "Ajouter au panier". Products with several sizes still ask for a choice, as they should.*
 
 ---
 
