@@ -20,3 +20,19 @@ Checked on `localhost:8000/tn` at 1568px. Mobile not re-checked (window could no
 - [x] **#26 Size hidden on cards.** Size only showed on hover (desktop). *Done: "Taille : 42" is always visible under the title; hover overlay removed.*
 - [x] **#27 Weak hero CTA.** "Chaussures →" read as a label. *Done: "Voir les chaussures →".*
 - [x] **#28 Language label.** "Français (France)" in the top bar. *Done: shows "Français"; the region is kept only when two locales share a language.*
+
+### Stress test (break-ui, 2026-12-01)
+
+Dev-only toggle at the bottom of `localhost:8000/tn` (`?data=worst|empty|one|huge`), fixtures in `src/lib/dev/home-fixtures.ts`. Keep them as the regression check for the homepage.
+
+- [x] Category tile names clipped at 320px ("CHAUSSUR…"). *Smaller type below `xsmall`, `overflow-wrap:anywhere`.*
+- [x] Fractional EU sizes (`42 2/3`) missing from "Acheter par pointure". *Parsed and sorted numerically; US and apparel sizes stay out.*
+- [x] Hero mosaic left empty cells with 1–2 photographed products. *Equal tiles below 3.*
+- [x] "1284 produits". *Locale number format: "1 284 produits".*
+- [x] "Prix indisponible" larger than prices beside it. *Same `text-sm` as prices.*
+- [x] Empty catalog: both hero buttons led to `/store`. *Second button hidden without categories.*
+- [x] "1 disponible(s)" in size labels. *Singular/plural keys.*
+- [x] Rail arrows shown with nothing to scroll. *Hidden when neither direction can scroll.*
+- [x] A 0 DT price showed "Prix indisponible". *`== null` check in `getPricesForVariant`.*
+- [ ] Size row counts only the first 100 products — fix with server-side filtering (#7).
+- [ ] Decisions: size range on cards with more than 3 sizes; horizontal size row on mobile; "Pointure" vs "Taille" on shoe cards.

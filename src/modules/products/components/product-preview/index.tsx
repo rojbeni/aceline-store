@@ -99,7 +99,7 @@ export default function ProductPreview({
           {cheapestPrice ? (
             <PreviewPrice price={cheapestPrice} />
           ) : (
-            <Text className="text-surface-on-variant text-small-regular whitespace-nowrap">
+            <Text className="text-sm text-surface-on-variant whitespace-nowrap">
               {t("Price unavailable")}
             </Text>
           )}

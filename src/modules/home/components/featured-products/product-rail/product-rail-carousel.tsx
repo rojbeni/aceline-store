@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import useEmblaCarousel from "embla-carousel-react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { HttpTypes } from "@medusajs/types"
-import { Heading } from "@modules/common/components/ui"
+import { Heading, clx } from "@modules/common/components/ui"
 import InteractiveLink from "@modules/common/components/interactive-link"
 import ProductPreview from "@modules/products/components/product-preview"
 import { useTranslation } from "@lib/context/translation-context"
@@ -64,7 +64,13 @@ const ProductRailCarousel = ({
           <InteractiveLink href={viewAllHref}>{t("View all")}</InteractiveLink>
           {/* Rail nav sits beside the heading rather than over the cards below,
               since card height varies with title/price text and would overlap. */}
-          <div className="hidden small:flex items-center gap-x-2">
+          <div
+            className={clx(
+              "hidden items-center gap-x-2",
+              // Nothing to scroll (e.g. one product): no arrows at all
+              (canScrollPrev || canScrollNext) && "small:flex"
+            )}
+          >
             <button
               type="button"
               onClick={scrollPrev}

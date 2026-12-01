@@ -12,21 +12,26 @@ export const NEW_ARRIVALS_LIMIT = 12
 // the homepage always shows stock even when no collection is curated yet.
 export default async function NewArrivals({
   region,
+  catalog,
 }: {
   region: HttpTypes.StoreRegion
+  /** Dev-only stand-in for the catalog (see `lib/dev/home-fixtures`). */
+  catalog?: HttpTypes.StoreProduct[]
 }) {
   const locale = await getLocale()
   const t = (key: string) => getTranslation(locale, key)
 
-  const {
-    response: { products },
-  } = await listProducts({
-    regionId: region.id,
-    queryParams: {
-      limit: NEW_ARRIVALS_LIMIT,
-      order: "-created_at",
-    },
-  })
+  const products = catalog
+    ? catalog.slice(0, NEW_ARRIVALS_LIMIT)
+    : (
+        await listProducts({
+          regionId: region.id,
+          queryParams: {
+            limit: NEW_ARRIVALS_LIMIT,
+            order: "-created_at",
+          },
+        })
+      ).response.products
 
   // Sold pieces stay listed (they show what we carry) but go last, so the
   // rail opens on stock that can still be bought.

@@ -15,6 +15,13 @@ import SkeletonProductRail from "@modules/skeletons/templates/skeleton-product-r
 import JsonLd from "@modules/common/components/json-ld"
 import { buildAlternates, DEFAULT_DESCRIPTION, SITE_NAME } from "@lib/util/seo"
 import { getSiteJsonLd } from "@lib/util/structured-data"
+import { listProducts } from "@lib/data/products"
+import {
+  getHomeFixture,
+  isHomeDataset,
+  HomeDataset,
+} from "@lib/dev/home-fixtures"
+import DevDataToggle from "@modules/common/components/dev-data-toggle"
 
 export async function generateMetadata(props: {
   params: Promise<{ countryCode: string }>
@@ -36,6 +43,8 @@ export default async function Home(props: {
     sortBy?: SortOptions
     page?: string
     category?: string
+    /** Dev only: swap the catalog for a stress-test dataset. */
+    data?: string
   }>
 }) {
   const params = await props.params
@@ -48,25 +57,61 @@ export default async function Home(props: {
     listCollections({ fields: "id, handle, title" }),
     listCategories().catch(() => []),
   ])
-  const topLevelCategories = categories.filter((c) => !c.parent_category)
+  const realTopLevel = categories.filter((c) => !c.parent_category)
+
+  const { data } = await props.searchParams
+  const dataset: HomeDataset | undefined =
+    process.env.NODE_ENV === "development" && isHomeDataset(data)
+      ? data
+      : undefined
+  const fixture = dataset
+    ? getHomeFixture(dataset, {
+        products: (
+          await listProducts({
+            regionId: region.id,
+            queryParams: { limit: 100, order: "-created_at" },
+          })
+        ).response.products,
+        categories: realTopLevel,
+      })
+    : undefined
+  const topLevelCategories = fixture?.categories ?? realTopLevel
+  const catalog = fixture?.products
 
   return (
     <>
       <JsonLd data={getSiteJsonLd(countryCode)} />
-      <Hero region={region} categories={topLevelCategories} />
+      <Hero
+        region={region}
+        categories={topLevelCategories}
+        catalog={catalog}
+      />
       <TrustStrip />
       <CategoryTiles categories={topLevelCategories} />
       <Suspense fallback={null}>
-        <SizeLinks region={region} />
+        <SizeLinks region={region} catalog={catalog} />
       </Suspense>
 
       <Suspense fallback={<SkeletonProductRail />}>
-        <NewArrivals region={region} />
+        <NewArrivals region={region} catalog={catalog} />
       </Suspense>
-      {collections?.length > 0 && (
+      {collections?.length > 0 && !catalog && (
         <ul className="flex flex-col">
           <FeaturedProducts collections={collections} region={region} />
         </ul>
+      )}
+      {process.env.NODE_ENV === "development" && (
+        <DevDataToggle
+          basePath={`/${countryCode}`}
+          current={dataset ?? "demo"}
+          options={[
+            { value: "demo", label: "Demo data" },
+            { value: "worst", label: "Worst case" },
+            { value: "empty", label: "Empty" },
+            { value: "one", label: "One" },
+            { value: "huge", label: "300 rows" },
+          ]}
+        />
       )}
     </>
   )

@@ -8,6 +8,7 @@ import { isProductSoldOut } from "@lib/util/product-options"
 import { getTranslation } from "@lib/util/translations"
 import ButtonLink from "@modules/common/components/button-link"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { clx } from "@modules/common/components/ui"
 import { NEW_ARRIVALS_LIMIT } from "@modules/home/components/new-arrivals"
 
 const HERO_PRODUCTS = 3
@@ -17,6 +18,8 @@ type HeroProps = {
   region: HttpTypes.StoreRegion
   /** Top-level categories, used for the two quick-entry CTAs. */
   categories: HttpTypes.StoreProductCategory[]
+  /** Dev-only stand-in for the catalog (see `lib/dev/home-fixtures`). */
+  catalog?: HttpTypes.StoreProduct[]
 }
 
 
@@ -24,7 +27,7 @@ type HeroProps = {
  * Static hero: one message, two category entry points, and real stock on the
  * right — a used-gear shop sells on what is actually in the store.
  */
-export default async function Hero({ region, categories }: HeroProps) {
+export default async function Hero({ region, categories, catalog }: HeroProps) {
   const locale = await getLocale()
   const t = (key: string) => getTranslation(locale, key)
 
@@ -32,12 +35,15 @@ export default async function Hero({ region, categories }: HeroProps) {
   // same shoes do not appear twice one scroll apart. A small catalog falls
   // back to the newest ones.
   const pickPhotographed = (offset: number) =>
-    listProducts({
-      regionId: region.id,
-      queryParams: { limit: 12, offset, order: "-created_at" },
-    })
-      .then(({ response }) =>
-        response.products
+    (catalog
+      ? Promise.resolve(catalog.slice(offset, offset + 12))
+      : listProducts({
+          regionId: region.id,
+          queryParams: { limit: 12, offset, order: "-created_at" },
+        }).then(({ response }) => response.products)
+    )
+      .then((products) =>
+        products
           .filter((p) => p.thumbnail && !isProductSoldOut(p))
           .slice(0, HERO_PRODUCTS)
       )
@@ -107,26 +113,38 @@ export default async function Hero({ region, categories }: HeroProps) {
                 : t("Shop")}
               <ArrowRightMini className="transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 motion-reduce:transition-none" />
             </ButtonLink>
-            <ButtonLink
-              href={secondary ? `/categories/${secondary.handle}` : "/store"}
-              variant="secondary"
-              size="large"
-              className="px-8"
-            >
-              {secondary ? secondary.name : t("View all")}
-            </ButtonLink>
+            {/* With no category, both buttons would lead to /store */}
+            {primary ? (
+              <ButtonLink
+                href={secondary ? `/categories/${secondary.handle}` : "/store"}
+                variant="secondary"
+                size="large"
+                className="px-8"
+              >
+                {secondary ? secondary.name : t("View all")}
+              </ButtonLink>
+            ) : null}
           </div>
         </div>
 
         {products.length > 0 && (
+          // Mosaic for 3 photos; with fewer, equal tiles so no cell sits empty
           <ul
-            className="grid grid-cols-2 grid-rows-2 gap-3 small:gap-4"
+            className={clx(
+              "grid gap-3 small:gap-4",
+              products.length === 1 ? "grid-cols-1" : "grid-cols-2",
+              products.length >= HERO_PRODUCTS && "grid-rows-2"
+            )}
             aria-label={t("New arrivals")}
           >
             {products.map((product, i) => (
               <li
                 key={product.id}
-                className={i === 0 ? "row-span-2" : undefined}
+                className={
+                  i === 0 && products.length >= HERO_PRODUCTS
+                    ? "row-span-2"
+                    : undefined
+                }
               >
                 <LocalizedClientLink
                   href={`/products/${product.handle}`}
@@ -134,7 +152,7 @@ export default async function Hero({ region, categories }: HeroProps) {
                 >
                   <div
                     className={
-                      i === 0
+                      i === 0 || products.length < HERO_PRODUCTS
                         ? "relative h-full min-h-[280px] small:min-h-[420px]"
                         : "relative aspect-square"
                     }

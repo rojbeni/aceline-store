@@ -29,6 +29,9 @@ export default async function CategoryTiles({
     : []
   const locale = await getLocale()
   const t = (key: string) => getTranslation(locale, key)
+  // "1 284 produits", not "1284 produits"
+  const formatCount = (n: number) =>
+    new Intl.NumberFormat(locale ?? undefined).format(n)
 
   return (
     <section
@@ -101,7 +104,7 @@ export default async function CategoryTiles({
               <span className="relative">
                 <span
                   className={clx(
-                    "block font-display text-2xl font-bold uppercase leading-none small:text-3xl",
+                    "block font-display text-xl font-bold uppercase leading-none [overflow-wrap:anywhere] xsmall:text-2xl small:text-3xl",
                     cover ? "text-white" : "text-surface-on"
                   )}
                 >
@@ -118,7 +121,7 @@ export default async function CategoryTiles({
                       category.products.length === 1
                         ? "{n} product"
                         : "{n} products"
-                    ).replace("{n}", `${category.products.length}`)}
+                    ).replace("{n}", formatCount(category.products.length))}
                   </span>
                 ) : null}
               </span>
@@ -136,7 +139,9 @@ export default async function CategoryTiles({
                 className="inline-flex min-h-[44px] items-center gap-x-2 rounded-full border border-outline-variant px-4 text-small-semi text-surface-on transition-[border-color,transform] duration-150 ease-out hover:border-accent-fg active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 {category.name}
-                <span className="text-surface-on-variant">{count(category)}</span>
+                <span className="text-surface-on-variant">
+                  {formatCount(count(category))}
+                </span>
               </LocalizedClientLink>
             </li>
           ))}
