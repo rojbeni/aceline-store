@@ -77,17 +77,19 @@ const AccountInfo = ({
         <Disclosure.Panel
           static
           className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-hidden",
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
             {
-              "max-h-[1000px] opacity-100": isSuccess,
-              "max-h-0 opacity-0": !isSuccess,
+              "grid-rows-[1fr] opacity-100": isSuccess,
+              "grid-rows-[0fr] opacity-0": !isSuccess,
             }
           )}
           data-testid="success-message"
         >
-          <Badge className="p-2 my-4" color="green">
-            <span>{label} updated succesfully</span>
-          </Badge>
+          <div className="min-h-0 overflow-hidden">
+            <Badge className="p-2 my-4" color="green">
+              <span>{label} updated succesfully</span>
+            </Badge>
+          </div>
         </Disclosure.Panel>
       </Disclosure>
 
@@ -96,17 +98,19 @@ const AccountInfo = ({
         <Disclosure.Panel
           static
           className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-hidden",
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
             {
-              "max-h-[1000px] opacity-100": isError,
-              "max-h-0 opacity-0": !isError,
+              "grid-rows-[1fr] opacity-100": isError,
+              "grid-rows-[0fr] opacity-0": !isError,
             }
           )}
           data-testid="error-message"
         >
-          <Badge className="p-2 my-4" color="red">
-            <span>{errorMessage}</span>
-          </Badge>
+          <div className="min-h-0 overflow-hidden">
+            <Badge className="p-2 my-4" color="red">
+              <span>{errorMessage}</span>
+            </Badge>
+          </div>
         </Disclosure.Panel>
       </Disclosure>
 

@@ -40,7 +40,7 @@ const MobileMenu = ({ categories = [], footer }: MobileMenuProps) => {
             enter="ease-out duration-200"
             enterFrom="opacity-0"
             enterTo="opacity-100"
-            leave="ease-in duration-150"
+            leave="ease-out duration-150"
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
@@ -51,10 +51,10 @@ const MobileMenu = ({ categories = [], footer }: MobileMenuProps) => {
             <div className="absolute inset-y-0 right-0 flex max-w-full">
               <Transition.Child
                 as={Fragment}
-                enter="transform transition ease-out duration-200"
+                enter="transform transition ease-drawer duration-300"
                 enterFrom="translate-x-full"
                 enterTo="translate-x-0"
-                leave="transform transition ease-in duration-150"
+                leave="transform transition ease-drawer duration-150"
                 leaveFrom="translate-x-0"
                 leaveTo="translate-x-full"
               >

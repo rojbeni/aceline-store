@@ -36,7 +36,7 @@ const CartDropdown = ({
             enter="ease-out duration-300"
             enterFrom="opacity-0"
             enterTo="opacity-100"
-            leave="ease-in duration-200"
+            leave="ease-out duration-150"
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
@@ -49,10 +49,10 @@ const CartDropdown = ({
               <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-6 sm:pl-10">
                 <Transition.Child
                   as={Fragment}
-                  enter="transform transition ease-in-out duration-300"
+                  enter="transform transition ease-drawer duration-300"
                   enterFrom="translate-x-full"
                   enterTo="translate-x-0"
-                  leave="transform transition ease-in-out duration-200"
+                  leave="transform transition ease-drawer duration-200"
                   leaveFrom="translate-x-0"
                   leaveTo="translate-x-full"
                 >
@@ -66,7 +66,7 @@ const CartDropdown = ({
                         <h3 className="text-xl font-bold">{t("Cart")}</h3>
                         <button
                           onClick={close}
-                          className="p-2.5 hover:bg-surface-container-high rounded-full transition-all text-outline hover:text-surface-on-variant"
+                          className="p-2.5 hover:bg-surface-container-high rounded-full transition-colors text-outline hover:text-surface-on-variant"
                           data-testid="close-cart-button"
                           aria-label={t("Close cart")}
                         >

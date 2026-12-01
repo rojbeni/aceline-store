@@ -18,6 +18,13 @@ module.exports = {
         visibility: "visibility",
         padding: "padding-top padding-right padding-bottom padding-left",
       },
+      // Override Tailwind's weak defaults so every ease-out / ease-in-out
+      // class picks up the shared curves from globals.css.
+      transitionTimingFunction: {
+        out: "var(--ease-out)",
+        "in-out": "var(--ease-in-out)",
+        drawer: "var(--ease-drawer)",
+      },
       colors: {
         primary: {
           DEFAULT: 'var(--primary)',
@@ -160,7 +167,7 @@ module.exports = {
           "accordion-slide-up 300ms cubic-bezier(0.87, 0, 0.13, 1) forwards",
         enter: "enter 200ms ease-out",
         "slide-in": "slide-in 300ms cubic-bezier(.41,.73,.51,1.02)",
-        leave: "leave 150ms ease-in forwards",
+        leave: "leave 150ms cubic-bezier(0.23, 1, 0.32, 1) forwards",
       },
     },
   },

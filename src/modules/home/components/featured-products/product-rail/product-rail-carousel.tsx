@@ -66,7 +66,7 @@ const ProductRailCarousel = ({
               type="button"
               onClick={scrollPrev}
               disabled={!canScrollPrev}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant text-surface-on transition-all duration-200 hover:bg-surface-container-low disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant text-surface-on transition-[transform,background-color] duration-150 ease-out hover:bg-surface-container-low active:scale-[0.97] disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               aria-label={t("Previous products")}
             >
               <ChevronLeft size={18} />
@@ -75,7 +75,7 @@ const ProductRailCarousel = ({
               type="button"
               onClick={scrollNext}
               disabled={!canScrollNext}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant text-surface-on transition-all duration-200 hover:bg-surface-container-low disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant text-surface-on transition-[transform,background-color] duration-150 ease-out hover:bg-surface-container-low active:scale-[0.97] disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               aria-label={t("Next products")}
             >
               <ChevronRight size={18} />

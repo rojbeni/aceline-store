@@ -131,7 +131,7 @@ export default async function Hero({ region, categories }: HeroProps) {
                       fill
                       priority={i === 0}
                       sizes="(max-width: 1024px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                      className="object-cover transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:scale-[1.03] motion-reduce:transition-none"
                     />
                   </div>
                   <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/75 to-transparent p-3 pt-8 text-small-semi text-white">

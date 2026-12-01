@@ -141,14 +141,14 @@ export default function Carousel({
           <div className="absolute inset-0 flex items-center justify-between p-4">
             <button
               onClick={scrollPrev}
-              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus small:opacity-0 small:group-hover:opacity-100"
+              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md transition-[transform,background-color,opacity] duration-150 ease-out hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus small:opacity-0 small:group-hover:opacity-100"
               aria-label={t("Previous image")}
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={scrollNext}
-              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus small:opacity-0 small:group-hover:opacity-100"
+              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md transition-[transform,background-color,opacity] duration-150 ease-out hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus small:opacity-0 small:group-hover:opacity-100"
               aria-label={t("Next image")}
             >
               <ChevronRight size={20} />
@@ -176,7 +176,7 @@ export default function Carousel({
               key={idx}
               onClick={() => scrollTo(idx)}
               className={clx(
-                "relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-base border-2 transition-all duration-300 ease-in-out hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+                "relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-base border-2 transition-[opacity,border-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                 selectedIndex === idx
                   ? "border-accent-fg opacity-100"
                   : "border-transparent opacity-60 hover:border-outline-variant hover:opacity-100"
@@ -235,14 +235,14 @@ export default function Carousel({
               <div onClick={(e) => e.stopPropagation()}>
                 <button
                   onClick={scrollPrev}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/30 p-3 text-white backdrop-blur-md transition-all hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/30 p-3 text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   aria-label={t("Previous image")}
                 >
                   <ChevronLeft size={22} />
                 </button>
                 <button
                   onClick={scrollNext}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/30 p-3 text-white backdrop-blur-md transition-all hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/30 p-3 text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out hover:bg-black/50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   aria-label={t("Next image")}
                 >
                   <ChevronRight size={22} />
@@ -266,7 +266,7 @@ export default function Carousel({
                 >
                   <span
                     className={clx(
-                      "block h-1.5 rounded-full transition-all duration-300",
+                      "block h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out",
                       selectedIndex === i
                         ? "w-6 bg-primary-container"
                         : "w-1.5 bg-white/40 group-hover/dot:bg-white/70"

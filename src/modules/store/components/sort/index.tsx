@@ -63,7 +63,7 @@ const ProductSort = ({ sortBy, "data-testid": dataTestId }: SortProductsProps) =
             </ListboxButton>
             <Transition
               as={Fragment}
-              leave="transition ease-in duration-100"
+              leave="transition ease-out duration-100"
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >

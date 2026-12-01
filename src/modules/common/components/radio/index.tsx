@@ -9,7 +9,7 @@ const Radio = ({ checked, 'data-testid': dataTestId }: { checked: boolean, 'data
         className="group relative flex h-5 w-5 items-center justify-center outline-none"
         data-testid={dataTestId || 'radio-button'}
       >
-        <div className="ring-1 ring-outline-variant group-hover:ring-1 group-hover:ring-outline bg-surface group-data-[state=checked]:bg-primary group-data-[state=checked]:ring-1 group-data-[state=checked]:ring-accent-fg group-focus:!ring-2 group-focus:!ring-focus group-disabled:!bg-surface-container-high group-disabled:!ring-1 group-disabled:!ring-outline-variant flex h-[14px] w-[14px] items-center justify-center rounded-full transition-all">
+        <div className="ring-1 ring-outline-variant group-hover:ring-1 group-hover:ring-outline bg-surface group-data-[state=checked]:bg-primary group-data-[state=checked]:ring-1 group-data-[state=checked]:ring-accent-fg group-focus:!ring-2 group-focus:!ring-focus group-disabled:!bg-surface-container-high group-disabled:!ring-1 group-disabled:!ring-outline-variant flex h-[14px] w-[14px] items-center justify-center rounded-full transition-[background-color,box-shadow]">
           {checked && (
             <span
               data-state={checked ? "checked" : "unchecked"}

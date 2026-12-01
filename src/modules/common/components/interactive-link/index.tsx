@@ -24,7 +24,7 @@ const InteractiveLink = ({
         {children}
       </Text>
       <ArrowUpRightMini
-        className="group-hover:rotate-45 ease-in-out duration-150"
+        className="transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:rotate-45"
         color="currentColor"
       />
     </LocalizedClientLink>

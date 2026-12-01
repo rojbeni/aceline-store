@@ -26,6 +26,11 @@
     --focus-ring: #101319;
     --danger: #b42318;
     --success: #2f6b00;
+
+    /* Motion: strong curves shared by every transition (see tailwind.config.js) */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   .dark,
@@ -58,6 +63,15 @@
     background-color: var(--surface);
     color: var(--foreground);
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  /* Reduced motion: keep fades and colour changes, drop movement. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-property: opacity, color, background-color, border-color, box-shadow !important;
+    }
   }
 }
 
@@ -140,7 +154,7 @@
   }
 
   .contrast-btn {
-    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
+    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-150 ease;
   }
 
   /* 12px floor — nothing a shopper has to read should be smaller. */

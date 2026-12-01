@@ -99,7 +99,7 @@ export const StripeCardContainer = ({
         },
       },
       classes: {
-        base: "pt-3 pb-1 block w-full h-11 px-4 mt-0 bg-surface-container border rounded-md appearance-none focus:outline-none focus:ring-0 focus:ring-1 focus:ring-accent-fg border-outline-variant hover:bg-surface-container-high transition-all duration-300 ease-in-out",
+        base: "pt-3 pb-1 block w-full h-11 px-4 mt-0 bg-surface-container border rounded-md appearance-none focus:outline-none focus:ring-0 focus:ring-1 focus:ring-accent-fg border-outline-variant hover:bg-surface-container-high transition-[background-color,border-color,box-shadow] duration-150",
       },
     }
   }, [])
@@ -113,7 +113,7 @@ export const StripeCardContainer = ({
     >
       {selectedPaymentOptionId === paymentProviderId &&
         (stripeReady ? (
-          <div className="my-4 transition-all duration-150 ease-in-out">
+          <div className="my-4">
             <Text className="text-surface-on mb-1">
               {t("Enter your card details:")}
             </Text>
