@@ -66,20 +66,6 @@ export default function ProductPreview({
               aspectRatio="aspect-[4/5]"
             />
           </div>
-          {/* Sizes slide up over the bottom edge on hover, leaving the photo
-              visible; touch devices get them under the title instead. */}
-          {sizes.length > 0 ? (
-            <div className="absolute inset-x-0 bottom-0 z-10 hidden translate-y-full flex-wrap gap-1.5 bg-gradient-to-t from-black/75 to-transparent p-3 pt-8 transition-transform duration-200 ease-out [@media(hover:hover)]:flex [@media(hover:hover)]:group-hover:translate-y-0">
-              {sizes.map((size) => (
-                <span
-                  key={size}
-                  className="rounded-full border border-white/40 px-2.5 py-0.5 text-xs font-medium text-white"
-                >
-                  {size}
-                </span>
-              ))}
-            </div>
-          ) : null}
         </div>
         <div className="flex flex-col mt-3 gap-y-1.5">
           {brand || condition ? (
@@ -104,7 +90,9 @@ export default function ProductPreview({
             {product.title}
           </Text>
           {sizes.length > 0 ? (
-            <Text className="text-xs text-surface-on-variant [@media(hover:hover)]:hidden">
+            // Always visible: size decides whether a used piece is relevant
+            // at all, and touch screens have no hover to reveal it.
+            <Text className="text-xs text-surface-on-variant">
               {t("Size")}: {sizes.join(", ")}
             </Text>
           ) : null}

@@ -196,7 +196,10 @@ export const translations: Record<string, Record<string, string>> = {
     "Open menu": "Open menu",
     "Close menu": "Close menu",
     "Switch to light mode": "Switch to light mode",
-    "Switch to dark mode": "Switch to dark mode"
+    "Switch to dark mode": "Switch to dark mode",
+    "Shop {category}": "Shop {category}",
+    "Shop by size": "Shop by size",
+    "Size {size}: {n} available": "Size {size}: {n} available"
   },
   fr: {
     "Cart": "Panier",
@@ -514,7 +517,10 @@ export const translations: Record<string, Record<string, string>> = {
     "Total amount": "Montant total",
     "We send you the tracking details": "Nous vous envoyons le suivi",
     "What happens next": "Et maintenant ?",
-    "Within {days} business day": "Sous {days} jour ouvrable"
+    "Within {days} business day": "Sous {days} jour ouvrable",
+    "Shop {category}": "Voir les {category}",
+    "Shop by size": "Acheter par pointure",
+    "Size {size}: {n} available": "Pointure {size} : {n} disponible(s)"
   }
 }
 

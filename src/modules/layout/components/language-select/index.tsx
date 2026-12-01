@@ -87,11 +87,17 @@ const LanguageSelect = ({
   const { state, close } = toggleState
 
   const options = useMemo(() => {
+    const baseLanguage = (code: string) => code.split("-")[0].toLowerCase()
+    // "Français" rather than "Français (France)", unless two locales share a
+    // language and the region is what tells them apart.
+    const isAmbiguous = (code: string) =>
+      locales.filter((l) => baseLanguage(l.code) === baseLanguage(code))
+        .length > 1
     const localeOptions = locales.map((locale) => ({
       code: locale.code,
       name: locale.name,
       localizedName: getLocalizedLanguageName(
-        locale.code,
+        isAmbiguous(locale.code) ? locale.code : baseLanguage(locale.code),
         locale.name,
         currentLocale || "en-US"
       ),

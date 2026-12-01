@@ -4,9 +4,11 @@ import { HttpTypes } from "@medusajs/types"
 
 import { getLocale } from "@lib/data/locale-actions"
 import { listProducts } from "@lib/data/products"
+import { isProductSoldOut } from "@lib/util/product-options"
 import { getTranslation } from "@lib/util/translations"
 import ButtonLink from "@modules/common/components/button-link"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { NEW_ARRIVALS_LIMIT } from "@modules/home/components/new-arrivals"
 
 const HERO_PRODUCTS = 3
 const MIN_SECONDARY_PRODUCTS = 5
@@ -26,18 +28,25 @@ export default async function Hero({ region, categories }: HeroProps) {
   const locale = await getLocale()
   const t = (key: string) => getTranslation(locale, key)
 
-  const products = await listProducts({
-    regionId: region.id,
-    queryParams: {
-      limit: 8,
-      order: "-created_at",
-      fields: "id,title,handle,thumbnail",
-    },
-  })
-    .then(({ response }) =>
-      response.products.filter((p) => p.thumbnail).slice(0, HERO_PRODUCTS)
-    )
-    .catch(() => [])
+  // Start after the products the "New arrivals" rail already shows, so the
+  // same shoes do not appear twice one scroll apart. A small catalog falls
+  // back to the newest ones.
+  const pickPhotographed = (offset: number) =>
+    listProducts({
+      regionId: region.id,
+      queryParams: { limit: 12, offset, order: "-created_at" },
+    })
+      .then(({ response }) =>
+        response.products
+          .filter((p) => p.thumbnail && !isProductSoldOut(p))
+          .slice(0, HERO_PRODUCTS)
+      )
+      .catch(() => [])
+
+  let products = await pickPhotographed(NEW_ARRIVALS_LIMIT)
+  if (products.length < HERO_PRODUCTS) {
+    products = await pickPhotographed(0)
+  }
 
   // The two categories with the most stock become the entry points, so the
   // CTAs follow the catalog instead of assuming what is sold.
@@ -90,7 +99,12 @@ export default async function Hero({ region, categories }: HeroProps) {
               className="group px-8 dark:neon-glow"
               data-testid="hero-primary-cta"
             >
-              {primary ? primary.name : t("Shop")}
+              {primary
+                ? t("Shop {category}").replace(
+                    "{category}",
+                    primary.name.toLowerCase()
+                  )
+                : t("Shop")}
               <ArrowRightMini className="transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 motion-reduce:transition-none" />
             </ButtonLink>
             <ButtonLink

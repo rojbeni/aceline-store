@@ -6,7 +6,7 @@ import { isProductSoldOut } from "@lib/util/product-options"
 import { getTranslation } from "@lib/util/translations"
 import ProductRailCarousel from "@modules/home/components/featured-products/product-rail/product-rail-carousel"
 
-const NEW_ARRIVALS_LIMIT = 12
+export const NEW_ARRIVALS_LIMIT = 12
 
 // Latest products across the whole catalog — independent of collections, so
 // the homepage always shows stock even when no collection is curated yet.

@@ -7,6 +7,8 @@ import { getTranslation } from "@lib/util/translations"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { clx } from "@modules/common/components/ui"
 
+const MIN_TILE_PRODUCTS = 4
+
 /** Fastest route into the catalog, especially on mobile. */
 export default async function CategoryTiles({
   categories,
@@ -17,7 +19,14 @@ export default async function CategoryTiles({
     return null
   }
 
-  const tiles = categories.slice(0, 8)
+  // A big tile that opens on one product makes the shop look empty, so thin
+  // categories become compact links under the tiles instead.
+  const count = (c: HttpTypes.StoreProductCategory) => c.products?.length ?? 0
+  const big = categories.filter((c) => count(c) >= MIN_TILE_PRODUCTS)
+  const tiles = (big.length ? big : categories).slice(0, 8)
+  const links = big.length
+    ? categories.filter((c) => count(c) < MIN_TILE_PRODUCTS && count(c) > 0)
+    : []
   const locale = await getLocale()
   const t = (key: string) => getTranslation(locale, key)
 
@@ -35,10 +44,14 @@ export default async function CategoryTiles({
       {/* Column count follows the number of categories so the row is full */}
       <ul
         className={clx(
-          "grid grid-cols-2 gap-3 small:gap-4",
-          tiles.length % 3 === 0 && tiles.length % 4 !== 0
-            ? "small:grid-cols-3"
-            : "small:grid-cols-4"
+          "grid gap-3 small:gap-4",
+          tiles.length === 1
+            ? "grid-cols-1"
+            : tiles.length === 2
+              ? "grid-cols-2"
+              : tiles.length % 3 === 0 && tiles.length % 4 !== 0
+                ? "grid-cols-2 small:grid-cols-3"
+                : "grid-cols-2 small:grid-cols-4"
         )}
       >
         {tiles.map((category, i) => {
@@ -49,7 +62,9 @@ export default async function CategoryTiles({
             key={category.id}
             // An odd count leaves a hole in the 2-column mobile grid
             className={
-              tiles.length % 2 === 1 && i === tiles.length - 1
+              tiles.length > 1 &&
+              tiles.length % 2 === 1 &&
+              i === tiles.length - 1
                 ? "col-span-2 small:col-span-1"
                 : undefined
             }
@@ -112,6 +127,21 @@ export default async function CategoryTiles({
           )
         })}
       </ul>
+      {links.length > 0 ? (
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {links.map((category) => (
+            <li key={category.id}>
+              <LocalizedClientLink
+                href={`/categories/${category.handle}`}
+                className="inline-flex min-h-[44px] items-center gap-x-2 rounded-full border border-outline-variant px-4 text-small-semi text-surface-on transition-[border-color,transform] duration-150 ease-out hover:border-accent-fg active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                {category.name}
+                <span className="text-surface-on-variant">{count(category)}</span>
+              </LocalizedClientLink>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   )
 }

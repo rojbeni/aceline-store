@@ -7,9 +7,9 @@ import { listCategories } from "@lib/data/categories"
 import { getRegion } from "@lib/data/regions"
 import { SortOptions } from "@modules/store/components/sort"
 import Hero from "@modules/home/components/hero"
-import Philosophy from "@modules/home/components/philosophy"
 import TrustStrip from "@modules/home/components/trust-strip"
 import CategoryTiles from "@modules/home/components/category-tiles"
+import SizeLinks from "@modules/home/components/size-links"
 import NewArrivals from "@modules/home/components/new-arrivals"
 import SkeletonProductRail from "@modules/skeletons/templates/skeleton-product-rail"
 import JsonLd from "@modules/common/components/json-ld"
@@ -56,6 +56,9 @@ export default async function Home(props: {
       <Hero region={region} categories={topLevelCategories} />
       <TrustStrip />
       <CategoryTiles categories={topLevelCategories} />
+      <Suspense fallback={null}>
+        <SizeLinks region={region} />
+      </Suspense>
 
       <Suspense fallback={<SkeletonProductRail />}>
         <NewArrivals region={region} />
@@ -65,7 +68,6 @@ export default async function Home(props: {
           <FeaturedProducts collections={collections} region={region} />
         </ul>
       )}
-      <Philosophy />
     </>
   )
 }
