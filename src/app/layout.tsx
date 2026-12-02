@@ -3,7 +3,7 @@ import { DEFAULT_DESCRIPTION, SITE_NAME } from "@lib/util/seo"
 import { Metadata, Viewport } from "next"
 import { Barlow_Condensed, Geist } from 'next/font/google';
 import "styles/globals.css"
-import { GoogleAnalytics } from "@next/third-parties/google"
+import Script from "next/script"
 import { getLocale } from "@lib/data/locale-actions"
 import { TranslationProvider } from "@lib/context/translation-context"
 import { THEME_COLORS } from "@lib/util/theme-colors"
@@ -63,7 +63,16 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
           <main className="relative flex flex-col min-h-screen">{props.children}</main>
         </TranslationProvider>
       </body>
-      <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || ""} />
+      {/* Umami analytics. data-domains limits tracking to the live hostnames,
+          so local dev and preview builds don't pollute the stats. */}
+      {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+        <Script
+          src={`${process.env.NEXT_PUBLIC_UMAMI_URL || "https://umami.iochi.online"}/script.js`}
+          data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+          data-domains={process.env.NEXT_PUBLIC_UMAMI_DOMAINS || "aceline.online,store.aceline.online"}
+          strategy="afterInteractive"
+        />
+      )}
     </html>
   )
 }
