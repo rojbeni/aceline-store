@@ -3,4 +3,5 @@
 export const SUPPORT_PAGES = {
   contact: "/contact",
   shippingReturns: "/livraison-retours",
+  privacy: "/politique-de-confidentialite",
 } as const

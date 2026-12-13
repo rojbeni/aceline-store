@@ -165,7 +165,13 @@ export default async function Footer() {
           <FooterBottomBar
             rightsLabel={t("All rights reserved.")}
             locationLabel={t("Second-hand tennis gear · Tunisia")}
-            links={[]}
+            links={[
+              {
+                href: SUPPORT_PAGES.privacy,
+                label: t("Privacy policy"),
+                "data-testid": "footer-privacy-link",
+              },
+            ]}
           />
         </div>
       </div>

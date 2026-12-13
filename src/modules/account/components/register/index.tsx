@@ -7,6 +7,7 @@ import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { signup } from "@lib/data/customer"
+import { SUPPORT_PAGES } from "@lib/util/site-pages"
 import { useTranslation } from "@lib/context/translation-context"
 
 type Props = {
@@ -72,7 +73,7 @@ const Register = ({ setCurrentView }: Props) => {
         <span className="text-center text-surface-on text-small-regular mt-6">
           {t("By creating an account, you agree to Medusa Store's ")}{" "}
           <LocalizedClientLink
-            href="/content/privacy-policy"
+            href={SUPPORT_PAGES.privacy}
             className="underline"
           >
             {t("Privacy Policy")}
