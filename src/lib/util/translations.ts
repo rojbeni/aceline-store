@@ -201,7 +201,13 @@ export const translations: Record<string, Record<string, string>> = {
     "Shop by size": "Shop by size",
     "Size {size}: {n} available": "Size {size}: {n} available",
     "Size {size}: 1 available": "Size {size}: 1 available",
-    "Privacy policy": "Privacy policy"
+    "Privacy policy": "Privacy policy",
+    "Order progress": "Order progress",
+    "Order placed": "Order placed",
+    "Preparing": "Preparing",
+    "Shipped": "Shipped",
+    "Delivered": "Delivered",
+    "This order has been canceled.": "This order has been canceled."
   },
   fr: {
     "Cart": "Panier",
@@ -500,7 +506,6 @@ export const translations: Record<string, Record<string, string>> = {
     "Outsole wear": "Usure de la semelle",
     "Overview": "Tableau de bord",
     "Page not found": "Page introuvable",
-    "Preparation": "Préparation",
     "Profile": "Profil",
     "Province": "Gouvernorat",
     "Province / State": "Gouvernorat",
@@ -518,13 +523,18 @@ export const translations: Record<string, Record<string, string>> = {
     "This piece has found a new owner. See similar items below.": "Cette pièce a trouvé preneur. Découvrez des articles similaires ci-dessous.",
     "Total amount": "Montant total",
     "We send you the tracking details": "Nous vous envoyons le suivi",
-    "What happens next": "Et maintenant ?",
     "Within {days} business day": "Sous {days} jour ouvrable",
     "Shop {category}": "Voir les {category}",
     "Shop by size": "Acheter par pointure",
     "Size {size}: {n} available": "Pointure {size} : {n} disponibles",
     "Size {size}: 1 available": "Pointure {size} : 1 disponible",
-    "Privacy policy": "Politique de confidentialité"
+    "Privacy policy": "Politique de confidentialité",
+    "Order progress": "Suivi de la commande",
+    "Order placed": "Commande passée",
+    "Preparing": "En préparation",
+    "Shipped": "Expédiée",
+    "Delivered": "Livrée",
+    "This order has been canceled.": "Cette commande a été annulée."
   }
 }
 
