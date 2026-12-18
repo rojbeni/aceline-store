@@ -12,8 +12,8 @@ export const SITE_NAME = "Aceline Store"
 export const FACEBOOK_URL = "https://www.facebook.com/match.point.916051"
 
 /** Customer phone line, also reachable on WhatsApp. */
-export const PHONE_DISPLAY = "+216 22 602 507"
-export const PHONE_E164 = "+21622602507"
+export const PHONE_DISPLAY = "+216 21 614 007"
+export const PHONE_E164 = "+21621614007"
 export const WHATSAPP_URL = `https://wa.me/${PHONE_E164.slice(1)}`
 
 export const DEFAULT_DESCRIPTION =

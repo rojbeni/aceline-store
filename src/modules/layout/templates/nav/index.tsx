@@ -47,7 +47,7 @@ export default async function Nav() {
               className="flex items-center gap-x-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               href="/"
               data-testid="nav-logo-link"
-              aria-label="Aceline Store"
+              aria-label="Match Point Store"
             >
               {/* Navy line-art mark — sits on a white disc so it reads in dark mode too */}
               {/* eslint-disable-next-line no-restricted-syntax -- the logo disc is white in both themes */}
@@ -61,7 +61,7 @@ export default async function Nav() {
                 />
               </span>
               <span className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-surface-on">
-                Aceline
+                Match Point
                 <span className="text-accent-fg">.</span>
               </span>
             </LocalizedClientLink>

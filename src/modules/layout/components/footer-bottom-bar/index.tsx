@@ -20,7 +20,7 @@ export default function FooterBottomBar({
   return (
     <div className="flex flex-col gap-y-3 text-xsmall-regular text-surface-on-variant small:flex-row small:items-center small:justify-between">
       <p data-testid="footer-copyright">
-        &copy; {new Date().getFullYear()} Aceline Store. {rightsLabel}
+        &copy; {new Date().getFullYear()} Match Point Store. {rightsLabel}
       </p>
       <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {links.map((link) => (

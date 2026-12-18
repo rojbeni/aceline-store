@@ -55,7 +55,7 @@ export default async function Footer() {
       <div className="content-container grid grid-cols-2 gap-x-6 gap-y-10 py-12 small:grid-cols-[1.4fr_1fr_1fr_1fr] small:py-16">
         <div className="col-span-2 flex flex-col gap-y-4 small:col-span-1">
           <span className="font-display text-3xl font-bold uppercase leading-none text-surface-on">
-            Aceline<span className="text-accent-fg">.</span>
+            Match Point<span className="text-accent-fg">.</span>
           </span>
           <p className="max-w-xs text-sm text-surface-on-variant">
             {t(
