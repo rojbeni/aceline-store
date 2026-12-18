@@ -73,16 +73,8 @@ export default async function OrderCompletedTemplate({
       </div>
 
       <div className="mt-12 grid grid-cols-1 gap-8 small:grid-cols-[1fr_380px]">
-        <div className="flex flex-col gap-y-8">
-          <section aria-labelledby="order-items">
-            <h2
-              id="order-items"
-              className="mb-4 text-xl font-semibold text-surface-on"
-            >
-              {t("Summary")}
-            </h2>
-            <Items order={order} />
-          </section>
+        <div className="flex flex-col gap-y-4">
+          <Items order={order} />
           <ShippingDetails order={order} />
           <PaymentDetails order={order} />
         </div>

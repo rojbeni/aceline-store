@@ -1,43 +1,39 @@
-import repeat from "@lib/util/repeat"
-import { HttpTypes } from "@medusajs/types"
-import { Table } from "@modules/common/components/ui"
+"use client"
 
-import Divider from "@modules/common/components/divider"
+import { HttpTypes } from "@medusajs/types"
+import { useTranslation } from "@lib/context/translation-context"
+
 import Item from "@modules/order/components/item"
-import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
 
 type ItemsProps = {
   order: HttpTypes.StoreOrder
 }
 
 const Items = ({ order }: ItemsProps) => {
-  const items = order.items
+  const { t } = useTranslation()
+  // Copy before sorting: the order object is shared with sibling sections
+  const items = [...(order.items ?? [])].sort((a, b) =>
+    (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+  )
+  const count = items.reduce((sum, item) => sum + item.quantity, 0)
 
   return (
-    <div className="flex flex-col">
-      <Divider className="!mb-0" />
-      <Table>
-        <Table.Body data-testid="products-table">
-          {items?.length
-            ? items
-                .sort((a, b) => {
-                  return (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                })
-                .map((item) => {
-                  return (
-                    <Item
-                      key={item.id}
-                      item={item}
-                      currencyCode={order.currency_code}
-                    />
-                  )
-                })
-            : repeat(5).map((i) => {
-                return <SkeletonLineItem key={i} />
-              })}
-        </Table.Body>
-      </Table>
-    </div>
+    <section
+      className="rounded-large border border-outline-variant bg-surface-container-low p-4 small:p-6"
+      aria-labelledby="order-items"
+    >
+      <h2 id="order-items" className="text-lg font-semibold text-surface-on">
+        {t("Items ({n})").replace("{n}", `${count}`)}
+      </h2>
+      <ul
+        className="mt-2 divide-y divide-outline-variant"
+        data-testid="products-table"
+      >
+        {items.map((item) => (
+          <Item key={item.id} item={item} currencyCode={order.currency_code} />
+        ))}
+      </ul>
+    </section>
   )
 }
 

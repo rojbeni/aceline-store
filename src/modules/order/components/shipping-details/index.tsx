@@ -1,76 +1,101 @@
 "use client"
 
+import { MapPin, Phone, Truck } from "lucide-react"
+
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@modules/common/components/ui"
 import { useTranslation } from "@lib/context/translation-context"
-
-import Divider from "@modules/common/components/divider"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
 }
 
 const ShippingDetails = ({ order }: ShippingDetailsProps) => {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
+  const address = order.shipping_address
+  const method = order.shipping_methods?.[0]
+
+  const countryName = (code?: string | null) => {
+    if (!code) return null
+    try {
+      return (
+        new Intl.DisplayNames([locale ?? "fr-TN"], { type: "region" }).of(
+          code.toUpperCase()
+        ) ?? code.toUpperCase()
+      )
+    } catch {
+      return code.toUpperCase()
+    }
+  }
+
+  // Skip empty parts so a missing postal code or address line leaves no gap
+  const addressLines = [
+    [address?.first_name, address?.last_name].filter(Boolean).join(" "),
+    address?.address_1,
+    address?.address_2,
+    [address?.postal_code, address?.city].filter(Boolean).join(" "),
+    countryName(address?.country_code),
+  ].filter(Boolean)
+
+  const sections = [
+    {
+      icon: MapPin,
+      title: t("Shipping Address"),
+      testId: "shipping-address-summary",
+      lines: addressLines,
+    },
+    {
+      icon: Phone,
+      title: t("Contact"),
+      testId: "shipping-contact-summary",
+      lines: [address?.phone, order.email].filter(Boolean),
+    },
+    {
+      icon: Truck,
+      title: t("Method"),
+      testId: "shipping-method-summary",
+      lines: method
+        ? [
+            (method as { name?: string }).name,
+            method.total
+              ? convertToLocale({
+                  amount: method.total,
+                  currency_code: order.currency_code,
+                })
+              : t("Free"),
+          ].filter(Boolean)
+        : [],
+    },
+  ]
+
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row heading-2 my-6">
+    <section
+      className="rounded-large border border-outline-variant bg-surface-container-low p-4 small:p-6"
+      aria-labelledby="order-delivery"
+    >
+      <h2 id="order-delivery" className="text-lg font-semibold text-surface-on">
         {t("Delivery")}
-      </Heading>
-      <div className="flex items-start gap-x-8">
-        <div
-          className="flex flex-col w-1/3"
-          data-testid="shipping-address-summary"
-        >
-          <Text className="text-surface-on mb-1">
-            {t("Shipping Address")}
-          </Text>
-          <Text className="text-surface-on-variant">
-            {order.shipping_address?.first_name}{" "}
-            {order.shipping_address?.last_name}
-          </Text>
-          <Text className="text-surface-on-variant">
-            {order.shipping_address?.address_1}{" "}
-            {order.shipping_address?.address_2}
-          </Text>
-          <Text className="text-surface-on-variant">
-            {order.shipping_address?.postal_code},{" "}
-            {order.shipping_address?.city}
-          </Text>
-          <Text className="text-surface-on-variant">
-            {order.shipping_address?.country_code?.toUpperCase()}
-          </Text>
-        </div>
-
-        <div
-          className="flex flex-col w-1/3 "
-          data-testid="shipping-contact-summary"
-        >
-          <Text className="text-surface-on mb-1">{t("Contact")}</Text>
-          <Text className="text-surface-on-variant">
-            {order.shipping_address?.phone}
-          </Text>
-          <Text className="text-surface-on-variant">{order.email}</Text>
-        </div>
-
-        <div
-          className="flex flex-col w-1/3"
-          data-testid="shipping-method-summary"
-        >
-          <Text className="text-surface-on mb-1">{t("Method")}</Text>
-          <Text className="text-surface-on-variant">
-            {(order.shipping_methods?.[0] as { name?: string })?.name} (
-            {convertToLocale({
-              amount: order.shipping_methods?.[0].total ?? 0,
-              currency_code: order.currency_code,
-            })}
-            )
-          </Text>
-        </div>
+      </h2>
+      <div className="mt-4 grid grid-cols-1 gap-5 xsmall:grid-cols-3">
+        {sections.map(({ icon: Icon, title, testId, lines }) => (
+          <div key={testId} className="flex gap-x-3" data-testid={testId}>
+            <Icon
+              size={16}
+              className="mt-0.5 shrink-0 text-accent-fg"
+              aria-hidden
+            />
+            <div className="flex min-w-0 flex-col text-sm">
+              <span className="mb-1 font-medium text-surface-on">{title}</span>
+              {lines.map((line, i) => (
+                <span key={i} className="break-words text-surface-on-variant">
+                  {line}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
-      <Divider className="mt-8" />
-    </div>
+    </section>
   )
 }
 

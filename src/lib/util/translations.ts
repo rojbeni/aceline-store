@@ -207,7 +207,11 @@ export const translations: Record<string, Record<string, string>> = {
     "Preparing": "Preparing",
     "Shipped": "Shipped",
     "Delivered": "Delivered",
-    "This order has been canceled.": "This order has been canceled."
+    "This order has been canceled.": "This order has been canceled.",
+    "Items ({n})": "Items ({n})",
+    "Free": "Free",
+    "Paid on {date}": "Paid on {date}",
+    "Authorized on {date}": "Authorized on {date}"
   },
   fr: {
     "Cart": "Panier",
@@ -534,7 +538,11 @@ export const translations: Record<string, Record<string, string>> = {
     "Preparing": "En préparation",
     "Shipped": "Expédiée",
     "Delivered": "Livrée",
-    "This order has been canceled.": "Cette commande a été annulée."
+    "This order has been canceled.": "Cette commande a été annulée.",
+    "Items ({n})": "Articles ({n})",
+    "Free": "Gratuite",
+    "Paid on {date}": "Payé le {date}",
+    "Authorized on {date}": "Autorisé le {date}"
   }
 }
 

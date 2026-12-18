@@ -1,9 +1,6 @@
 "use client"
 
-import { Container, Heading, Text } from "@modules/common/components/ui"
-
 import { isStripeLike, paymentInfoMap } from "@lib/constants"
-import Divider from "@modules/common/components/divider"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { useTranslation } from "@lib/context/translation-context"
@@ -13,54 +10,65 @@ type PaymentDetailsProps = {
 }
 
 const PaymentDetails = ({ order }: PaymentDetailsProps) => {
-  const { t } = useTranslation()
-  const payment = order.payment_collections?.[0].payments?.[0]
+  const { t, locale } = useTranslation()
+  const payment = order.payment_collections?.[0]?.payments?.[0]
+
+  if (!payment) {
+    return null
+  }
+
+  // Unknown providers fall back to a generic label instead of crashing
+  const info = paymentInfoMap[payment.provider_id]
+  const formatDate = (date?: Date | string | null) =>
+    date
+      ? new Date(date).toLocaleDateString(locale ?? "fr-TN", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })
+      : ""
+  const status = payment.captured_at
+    ? t("Paid on {date}").replace("{date}", formatDate(payment.captured_at))
+    : t("Authorized on {date}").replace(
+        "{date}",
+        formatDate(payment.created_at)
+      )
 
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row heading-2 my-6">
+    <section
+      className="rounded-large border border-outline-variant bg-surface-container-low p-4 small:p-6"
+      aria-labelledby="order-payment"
+    >
+      <h2 id="order-payment" className="text-lg font-semibold text-surface-on">
         {t("Payment")}
-      </Heading>
-      <div>
-        {payment && (
-          <div className="flex items-start gap-x-1 w-full">
-            <div className="flex flex-col w-1/3">
-              <Text className="text-surface-on mb-1">
-                {t("Payment method")}
-              </Text>
-              <Text
-                className="text-surface-on-variant"
-                data-testid="payment-method"
-              >
-                {paymentInfoMap[payment.provider_id].title}
-              </Text>
-            </div>
-            <div className="flex flex-col w-2/3">
-              <Text className="text-surface-on mb-1">
-                {t("Payment details")}
-              </Text>
-              <div className="flex gap-2 text-surface-on-variant items-center">
-                <Container className="flex items-center h-7 w-fit p-2 bg-surface-container-high">
-                  {paymentInfoMap[payment.provider_id].icon}
-                </Container>
-                <Text data-testid="payment-amount">
-                  {isStripeLike(payment.provider_id) && payment.data?.card_last4
-                    ? `**** **** **** ${payment.data.card_last4}`
-                    : `${convertToLocale({
-                      amount: payment.amount,
-                      currency_code: order.currency_code,
-                    })} paid at ${new Date(
-                      payment.created_at ?? ""
-                    ).toLocaleString()}`}
-                </Text>
-              </div>
-            </div>
-          </div>
-        )}
+      </h2>
+      <div className="mt-4 flex items-center gap-x-4">
+        <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-base border border-outline-variant bg-surface-container-high text-surface-on">
+          {info?.icon}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col text-sm">
+          <span
+            className="font-medium text-surface-on"
+            data-testid="payment-method"
+          >
+            {t(info?.title ?? "Payment")}
+            {isStripeLike(payment.provider_id) && payment.data?.card_last4
+              ? ` •••• ${payment.data.card_last4}`
+              : null}
+          </span>
+          <span className="text-surface-on-variant">{status}</span>
+        </div>
+        <span
+          className="shrink-0 text-sm font-semibold text-surface-on"
+          data-testid="payment-amount"
+        >
+          {convertToLocale({
+            amount: payment.amount,
+            currency_code: order.currency_code,
+          })}
+        </span>
       </div>
-
-      <Divider className="mt-8" />
-    </div>
+    </section>
   )
 }
 

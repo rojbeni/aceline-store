@@ -1,9 +1,7 @@
 import { HttpTypes } from "@medusajs/types"
-import { Table, Text } from "@modules/common/components/ui"
 
+import { convertToLocale } from "@lib/util/money"
 import LineItemOptions from "@modules/common/components/line-item-options"
-import LineItemPrice from "@modules/common/components/line-item-price"
-import LineItemUnitPrice from "@modules/common/components/line-item-unit-price"
 import Thumbnail from "@modules/products/components/thumbnail"
 
 type ItemProps = {
@@ -11,46 +9,64 @@ type ItemProps = {
   currencyCode: string
 }
 
+// Prices are formatted here rather than with LineItemPrice/LineItemUnitPrice:
+// those are sized for the cart and force text-base, which breaks this row.
 const Item = ({ item, currencyCode }: ItemProps) => {
-  return (
-    <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 p-4 w-24">
-        <div className="flex w-16">
-          <Thumbnail thumbnail={item.thumbnail} size="square" />
-        </div>
-      </Table.Cell>
+  const total = item.total ?? 0
+  const originalTotal = item.original_total ?? 0
+  const hasReducedPrice = total < originalTotal
+  const format = (amount: number) =>
+    convertToLocale({ amount, currency_code: currencyCode })
 
-      <Table.Cell className="text-left">
-        <Text
-          className="text-surface-on"
+  return (
+    <li className="flex items-center gap-x-4 py-4" data-testid="product-row">
+      <div className="w-16 shrink-0 overflow-hidden rounded-base">
+        <Thumbnail thumbnail={item.thumbnail} size="square" />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-y-0.5">
+        <span
+          className="truncate text-sm font-medium text-surface-on"
           data-testid="product-name"
         >
           {item.product_title}
-        </Text>
-        <LineItemOptions variant={item.variant} data-testid="product-variant" />
-      </Table.Cell>
-
-      <Table.Cell className="!pr-0">
-        <span className="!pr-0 flex flex-col items-end h-full justify-center">
-          <span className="flex gap-x-1 ">
-            <Text className="text-surface-on-variant">
-              <span data-testid="product-quantity">{item.quantity}</span>x{" "}
-            </Text>
-            <LineItemUnitPrice
-              item={item}
-              style="tight"
-              currencyCode={currencyCode}
-            />
-          </span>
-
-          <LineItemPrice
-            item={item}
-            style="tight"
-            currencyCode={currencyCode}
-          />
         </span>
-      </Table.Cell>
-    </Table.Row>
+        {/* LineItemOptions renders a text-base <Text>; shrink it to match */}
+        <div className="[&>p]:text-xs">
+          <LineItemOptions
+            variant={item.variant}
+            data-testid="product-variant"
+          />
+        </div>
+        <span className="text-xs tabular-nums text-surface-on-variant">
+          <span data-testid="product-quantity">{item.quantity}</span> ×{" "}
+          <span data-testid="product-unit-price">
+            {format(total / item.quantity)}
+          </span>
+        </span>
+      </div>
+
+      <div className="flex shrink-0 flex-col items-end text-sm tabular-nums">
+        {hasReducedPrice && (
+          <span
+            className="text-xs text-surface-on-variant line-through"
+            data-testid="product-original-price"
+          >
+            {format(originalTotal)}
+          </span>
+        )}
+        <span
+          className={
+            hasReducedPrice
+              ? "font-semibold text-accent-fg"
+              : "font-semibold text-surface-on"
+          }
+          data-testid="product-price"
+        >
+          {format(total)}
+        </span>
+      </div>
+    </li>
   )
 }
 
