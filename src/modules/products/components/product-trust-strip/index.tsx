@@ -1,11 +1,11 @@
-import { MessageCircle, RotateCcw, Truck } from "lucide-react"
+import { MessageCircle, Truck } from "lucide-react"
 
 import { getLocale } from "@lib/data/locale-actions"
-import { RETURN_POLICY, SHIPPING_POLICY } from "@lib/util/store-policy"
+import { SHIPPING_POLICY } from "@lib/util/store-policy"
 import { WHATSAPP_URL } from "@lib/util/seo"
 import { getTranslation } from "@lib/util/translations"
 
-/** Delivery, returns and help, right under the buy button — these decide the sale. */
+/** Delivery and help, right under the buy button — these decide the sale. */
 export default async function ProductTrustStrip() {
   const locale = await getLocale()
   const t = (key: string) => getTranslation(locale, key)
@@ -22,17 +22,6 @@ export default async function ProductTrustStrip() {
         .replace("{currency}", SHIPPING_POLICY.currencyLabel),
     },
     {
-      icon: RotateCcw,
-      title: t("{days} working days to return your item").replace(
-        "{days}",
-        `${RETURN_POLICY.windowWorkingDays}`
-      ),
-      body: t("Refund within {days} working days").replace(
-        "{days}",
-        `${RETURN_POLICY.refundWorkingDays}`
-      ),
-    },
-    {
       icon: MessageCircle,
       title: t("A question about this item?"),
       body: t("Ask us on WhatsApp for extra photos"),
@@ -43,7 +32,7 @@ export default async function ProductTrustStrip() {
   return (
     <ul
       // One stacked list: the info column is at most 420px, too narrow for
-      // three side-by-side cards without wrapping every title.
+      // side-by-side cards without wrapping every title.
       className="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-rounded border border-outline-variant"
       data-testid="product-trust-strip"
     >
