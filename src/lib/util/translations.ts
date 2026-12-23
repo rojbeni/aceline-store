@@ -467,7 +467,7 @@ export const translations: Record<string, Record<string, string>> = {
     "Your orders will appear here once you place one.": "Vos commandes apparaîtront ici dès votre premier achat.",
     "{days} working days to return your item": "{days} jours ouvrables pour retourner votre article",
     "Choose options": "Choisir",
-    "Second-hand tennis shoes & gear, inspected": "Chaussures et équipement de tennis d'occasion, inspectés",
+    "Second-hand tennis shoes & gear, inspected": "Chaussures et équipement de tennis, neufs et d'occasion inspectés",
     "Every pair and every piece of gear is checked by our team before it is listed.": "Chaque paire et chaque équipement est vérifié par notre équipe avant la mise en vente.",
     "Checked by our team before listing: upper, outsole, insole and stitching.": "Vérifié par notre équipe avant la mise en vente : tige, semelle, semelle intérieure et coutures.",
     "Search a shoe, a brand, a size…": "Une chaussure, une marque, une taille…",
